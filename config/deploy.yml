@@ -49,6 +49,13 @@ aliases:
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
+# How long a new container has to pass /up before the deploy fails. The
+# e2-micro guarantees only 0.25 vCPU outside bursts: one Rails boot takes about
+# 15 s there, and the container boots twice (db:prepare db:seed, then the
+# server), so it is healthy after about 65 s. The old container keeps serving
+# until then.
+deploy_timeout: 180
+
 # Bridge fingerprinted assets between versions to avoid 404s on in-flight
 # requests during a deploy.
 asset_path: /rails/public/vite
