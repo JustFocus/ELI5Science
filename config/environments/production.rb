@@ -62,7 +62,7 @@ Rails.application.configure do
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   # www is accepted only to be redirected to the apex (config/routes.rb).
-  config.hosts = [ "eli5ience.com", "www.eli5ience.com" ]
+  config.hosts = [ "eli5science.app", "www.eli5science.app" ]
   # kamal-proxy health checks the container directly, without the public host.
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

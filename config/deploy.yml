@@ -18,8 +18,8 @@ ssh:
 proxy:
   ssl: true
   hosts:
-    - eli5ience.com
-    - www.eli5ience.com
+    - eli5science.app
+    - www.eli5science.app
   healthcheck:
     path: /up
 

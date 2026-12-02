@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://eli5ience.com
+      url: https://eli5science.app
     env:
       KAMAL_COMMAND: ${{ inputs.command || 'deploy' }}
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}

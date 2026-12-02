@@ -1,7 +1,7 @@
 Production deploy
 =================
 
-`https://eli5ience.com` runs on one GCP e2-micro VM (free tier, 1 GB RAM, static IP `34.41.85.118`) with [Kamal](https://kamal-deploy.org): the app container, a Postgres 18 accessory and kamal-proxy (Let's Encrypt TLS). Config: `config/deploy.yml`, `.kamal/secrets`. Sizing decisions are in `docs/upgrade-plan.md` (Phase 4).
+`https://eli5science.app` runs on one GCP e2-micro VM (free tier, 1 GB RAM, static IP `34.41.85.118`) with [Kamal](https://kamal-deploy.org): the app container, a Postgres 18 accessory and kamal-proxy (Let's Encrypt TLS). Config: `config/deploy.yml`, `.kamal/secrets`. Sizing decisions are in `docs/upgrade-plan.md` (Phase 4).
 
 How deploys happen
 ------------------
@@ -22,7 +22,7 @@ New server
 ----------
 
 1.  GCP: e2-micro in `us-central1` (same region as the static IP), Debian, **standard persistent disk** 30 GB or less, "Allow HTTP" and "Allow HTTPS" traffic. Add the deploy public key under SSH Keys as `deploy:ssh-ed25519 ... eli5ience-deploy` (GCP creates the user with sudo).
-2.  DNS: A records for `eli5ience.com` and `www.eli5ience.com` to the IP. Let's Encrypt needs them before HTTPS works.
+2.  DNS (Cloudflare): A records `@` and `www` to the IP, "DNS only" (grey cloud) so kamal-proxy can get its Let's Encrypt certificates. `.app` is HSTS-preloaded, so browsers load nothing until HTTPS works.
 3.  Docker and swap (as `deploy`):
 
     ```sh

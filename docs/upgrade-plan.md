@@ -171,7 +171,7 @@ Phase 4 - Production deploy with Kamal
         *   The boot disk must be **standard persistent disk** (the console defaults to balanced, which is not free), 30 GB or less.
         *   Free egress is 1 GB/month, which is plenty for this site.
         *   Confirm whether the external IPv4 address is charged at setup time.
-    *   Reserved static external IP: `34.41.85.118` (the VM must be in the same region as the IP). Point the `eli5ience.com` A record at it.
+    *   Reserved static external IP: `34.41.85.118` (the VM must be in the same region as the IP). Point the `eli5science.app` A record at it.
     *   Fallback if GCP does not work out: AWS Lightsail 1 GB (~$7/mo).
 *   **Memory budget** (about 400-600 MB total):
     *   One Puma process in single mode (no `WEB_CONCURRENCY`), 3 threads: about 95 MB.
@@ -181,7 +181,7 @@ Phase 4 - Production deploy with Kamal
     *   A 1-2 GB swap file on the host.
 *   Images are built in CI and only pulled by the server, so no build happens on the 1 GB box.
 *   **No backups.** The site's data has no value. Recovery means redeploying with a fresh database volume and running `db:seed` to restore the baseline content. `db:seed` must stay idempotent and runs on every deploy.
-*   Container registry: GHCR (`ghcr.io/justfocus/eli5ience`). The domain is `eli5ience.com`, which the owner still holds; `www` redirects to the apex.
+*   Container registry: GHCR (`ghcr.io/justfocus/eli5ience`). The domain is `eli5science.app` (Cloudflare Registrar and DNS; the 2016 `eli5ience.com` lapsed). `www` redirects to the apex.
 *   `config/deploy.yml`:
     *   Web role behind kamal-proxy with Let's Encrypt.
     *   Postgres 18 accessory with a persistent volume.

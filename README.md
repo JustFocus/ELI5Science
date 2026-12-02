@@ -42,7 +42,7 @@ npm run test:coverage  # same, plus the 100% coverage gate on app/frontend/lib/ 
 
 The e2e suite is separate: see `e2e/README.md`.
 
-[website]: http://www.eli5ience.com/
+[website]: https://eli5science.app/
 
 ##Main Features
 - Annotate articles by selecting text on the article page
