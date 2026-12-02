@@ -37,6 +37,7 @@ npm run build       # production build into public/vite (also run by rails asset
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint
 npm test            # vitest (jsdom + React Testing Library)
+npm run test:coverage  # same, plus the 100% coverage gate on app/frontend/lib/ (CI runs this)
 ```
 
 The e2e suite is separate: see `e2e/README.md`.

@@ -124,8 +124,8 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Unit and component tests
-        run: npm test
+      - name: Unit and component tests, with the lib/ coverage gate
+        run: npm run test:coverage
 
       - name: Build
         run: npm run build
