@@ -36,9 +36,9 @@ Architecture
 
 *   Rails 8.1 + Postgres. Auth pages (login, signup, guest login, logout) are server-rendered ERB (`SessionsController`, `UsersController`, `app/views/layouts/application.html.erb` with the navbar and footer). JSON API under `/api/v1` (contract: `docs/api.md`).
 *   SPA shell: `SpaController#show` renders `app/views/spa/show.html.erb` (an empty `<div id="root">` plus the Vite tags inside the layout's `<main>`). Client routes are listed explicitly in `config/routes.rb` (no catch-all) and must be kept in sync with `app/frontend/App.tsx`. The SPA reads the current user from `GET /api/v1/me`; never inline user data in the HTML.
-*   Frontend lives in `app/frontend/` (vite_rails; `~/` aliases it in imports; config in `config/vite.json`, `vite.config.ts`, `vitest.config.ts`). Sprockets is gone; Propshaft only serves leftovers in `app/assets`.
+*   Frontend lives in `app/frontend/` (vite_rails; `~/` aliases it in imports; config in `config/vite.json`, `vite.config.ts`, `vitest.config.ts`). There is no asset pipeline: Vite builds everything, and vite_ruby provides `assets:precompile`.
     *   `entrypoints/application.tsx` (React mount: QueryClientProvider, BrowserRouter) and `entrypoints/theme.scss` (stylesheet loaded by the layout for every page, including the server-rendered ones).
-    *   `App.tsx` - the route table. `pages/` - one component per route, named `<Name>Page.tsx`; `ArticleFormPage` and `UserProfilePage` are placeholders to fill in. `components/` - shared components (`ArticleCard`, `LoadingState`/`ErrorState`) plus per-feature folders (`article/`, `annotations/`, `comments/`). Put custom hooks in `hooks/` (`useViewer` = current user from `/me`). `lib/` - pure, DOM-light logic with exhaustive tests: body segmentation, DOM Range to UTF-16 offsets, and the overlap check that must stay identical to the server rule (its test runs every vector in `docs/annotation_vectors.json`). Draft text in forms lives in component state and is cleared only after a successful submit.
+    *   `App.tsx` - the route table. `pages/` - one component per route, named `<Name>Page.tsx`. `components/` - shared components (`ArticleCard`, `LoadingState`/`ErrorState`) plus per-feature folders (`article/`, `annotations/`, `comments/`). Put custom hooks in `hooks/` (`useViewer` = current user from `/me`). `lib/` - pure, DOM-light logic with exhaustive tests: body segmentation, DOM Range to UTF-16 offsets, and the overlap check that must stay identical to the server rule (its test runs every vector in `docs/annotation_vectors.json`). Draft text in forms lives in component state and is cleared only after a successful submit.
     *   `api/` - `request()` fetch wrapper (same-origin, JSON, `X-CSRF-Token` from the meta tag on non-GET, `ApiError` with `status`/`code`/`message`/`details`, 204 -> `undefined`) and the typed `api` object with one function per endpoint. `types/api.ts` - every shape from `docs/api.md`. Update both when the API changes.
     *   `queries/` - the only place components get server data: query hooks (`useMe`, `useArticles`, `useArticle(id)`, `useUser(id)`), mutation hooks that patch or invalidate the cache per the documented keys (`queries/keys.ts`), and `createQueryClient` (a 401 on a mutation redirects to `/session/new`). Pages call these hooks, never `fetch` or `api` directly.
     *   `styles/` - Sass: `_variables.scss` (legacy palette + Bootstrap overrides), `_bootstrap.scss` (only the Bootstrap modules and utilities in use; add what you need), one partial per area (`_layout`, `_auth`, `_home`, ...) forwarded in `index.scss`. Annotation highlight colors are CSS custom properties (`--eli-annotation-*`) in `_base.scss`. Images go in `images/` (referenced from SCSS, or from ERB with `vite_image_tag`).
@@ -46,19 +46,10 @@ Architecture
 *   Conventions: function components and hooks, strict TypeScript (no `any`), real `<a>`/`<Link>` for navigation and `<button>` only for actions, semantic headings, `role="status"`/`role="alert"` for loading and errors. Run `npm run lint && npm run typecheck && npm test` before committing. The Vite dev server runs inside `docker compose up` (`bin/dev`). Rails tests build the frontend once on demand (`test_helper.rb`), so `node_modules` must exist (the compose entrypoint installs it).
 *   Playwright acceptance suite in `e2e/` (own package.json); it needs a seeded DB and a running app.
 
-Legacy frontend (`frontend/`, deleted at the end of Phase 3)
-------------------------------------------------------------
+Legacy app
+----------
 
-Reference only; do not port its style. React 0.14 + Flux + react-router 1 with hash URLs. Its CSS is on the `legacy-baseline` tag (`app/assets/stylesheets/`).
-
-Known legacy defects (do not port them)
----------------------------------------
-
-*   No server-side auth or ownership checks on any API endpoint.
-*   Sign-out never rotates the server-side session token (it calls a nonexistent `reset_session_token!`, which silently returns nil), so a cookie copied before logout still authenticates. `api/improvements#show` and `#create` are broken; username is not unique.
-*   New annotations use `body.indexOf(selection)`, so selecting a repeated phrase anchors to its first occurrence.
-*   `image_link` is rendered as an unvalidated `href` (stored XSS via `javascript:` URLs).
-*   Old secrets were committed in early history; they are dead and were removed from the tree, not from history. Never add secrets to the repo; use Rails credentials or ENV.
+The 2016 app (React 0.14 + Flux, hash URLs, no server-side auth) lives only at the `legacy-baseline` tag. It is the reference for the legacy e2e baselines and runs from the `../eli5ience-legacy` worktree (`docker/legacy/README.md` on that tag). Do not port its code or style. Old secrets were committed in early history; they are dead and were removed from the tree, not from history. Never add secrets to the repo; use Rails credentials or ENV.
 
 Development environment
 -----------------------

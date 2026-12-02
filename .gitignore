@@ -29,7 +29,6 @@ key.txt*
 /config/credentials/*.key
 
 # Build output
-/public/assets
 
 # Rails
 /storage/*
