@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # Production serves the apex domain only; send www there (path and query kept).
+  constraints(host: "www.eli5science.app") do
+    match "(*path)", via: :all, to: redirect { |_params, request| "https://eli5science.app#{request.fullpath}" }
+  end
+
   resource :session, only: %i[ new create destroy ]
   resource :guest_session, only: :create
   resources :users, only: %i[ new create ]

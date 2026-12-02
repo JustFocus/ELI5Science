@@ -1,114 +1,76 @@
-# Name of your application. Used to uniquely configure containers.
+# Production: one GCP e2-micro (1 GB RAM, free tier) running the app, Postgres
+# and kamal-proxy. Sizing, budget and recovery are in docs/upgrade-plan.md
+# (Phase 4). Deploys run from GitHub Actions (.github/workflows/deploy.yml);
+# server setup is in docs/deploy.md.
 service: eli5ience
 
-# Name of the container image (use your-user/app-name on external registries).
-image: eli5ience
+image: justfocus/eli5ience
 
-# Deploy to these servers.
 servers:
   web:
-    - 192.168.0.1
-  # job:
-  #   hosts:
-  #     - 192.168.0.1
-  #   cmd: bin/jobs
+    - 34.41.85.118
 
-# Enable SSL auto certification via Let's Encrypt and allow for multiple apps on a single web server.
-# If used with Cloudflare, set encryption mode in SSL/TLS setting to "Full" to enable CF-to-app encryption.
-#
-# Using an SSL proxy like this requires turning on config.assume_ssl and config.force_ssl in production.rb!
-#
-# Don't use this when deploying to multiple web servers (then you have to terminate SSL at your load balancer).
-#
-# proxy:
-#   ssl: true
-#   host: app.example.com
+ssh:
+  user: deploy
 
-# Where you keep your container images.
+# kamal-proxy terminates TLS with Let's Encrypt. Rails redirects www to the
+# apex (config/routes.rb); both names need an A record for their certificates.
+proxy:
+  ssl: true
+  hosts:
+    - eli5science.app
+    - www.eli5science.app
+  healthcheck:
+    path: /up
+
+# GHCR. CI logs in with its GITHUB_TOKEN; the image is built on the runner,
+# never on the 1 GB server.
 registry:
-  # Alternatives: hub.docker.com / registry.digitalocean.com / ghcr.io / ...
-  server: localhost:5555
+  server: ghcr.io
+  username: justfocus
+  password:
+    - KAMAL_REGISTRY_PASSWORD
 
-  # Needed for authenticated registries.
-  # username: your-user
-
-  # Always use an access token rather than real password when possible.
-  # password:
-  #   - KAMAL_REGISTRY_PASSWORD
-
-# Inject ENV variables into containers (secrets come from .kamal/secrets).
 env:
   secret:
-    - RAILS_MASTER_KEY
+    - SECRET_KEY_BASE
+    - ELI5IENCE_DATABASE_PASSWORD
   clear:
-    # Run the Solid Queue Supervisor inside the web server's Puma process to do jobs.
-    # When you start using multiple servers, you should split out job processing to a dedicated machine.
-    SOLID_QUEUE_IN_PUMA: true
+    DB_HOST: eli5ience-db
+    # A single Puma process (no WEB_CONCURRENCY, so no cluster master) with 3
+    # threads. The app enqueues no jobs, so Solid Queue is not run: its
+    # supervisor would fork four more processes on a 1 GB box. Add
+    # SOLID_QUEUE_IN_PUMA: true when a feature needs background jobs.
+    RAILS_MAX_THREADS: 3
 
-    # Set number of processes dedicated to Solid Queue (default: 1)
-    # JOB_CONCURRENCY: 3
-
-    # Set number of cores available to the application on each server (default: 1).
-    # WEB_CONCURRENCY: 2
-
-    # Match this to any external database server to configure Active Record correctly
-    # Use eli5ience-db for a db accessory server on same machine via local kamal docker network.
-    # DB_HOST: 192.168.0.2
-
-    # Log everything from Rails
-    # RAILS_LOG_LEVEL: debug
-
-# Aliases are triggered with "bin/kamal <alias>". You can overwrite arguments on invocation:
-# "bin/kamal logs -r job" will tail logs from the first server in the job section.
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
   shell: app exec --interactive --reuse "bash"
   logs: app logs -f
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
-# Bridge fingerprinted assets, like JS and CSS, between versions to avoid
-# hitting 404 on in-flight requests. Combines all files from new and old
-# version inside the asset_path.
+# Bridge fingerprinted assets between versions to avoid 404s on in-flight
+# requests during a deploy.
 asset_path: /rails/public/vite
 
-# Configure the image builder.
 builder:
   arch: amd64
 
-  # # Build image via remote server (useful for faster amd64 builds on arm64 computers)
-  # remote: ssh://docker@docker-builder-server
-  #
-  # # Pass arguments and secrets to the Docker build process
-  # args:
-  #   RUBY_VERSION: ruby-4.0.10
-  # secrets:
-  #   - GITHUB_TOKEN
-  #   - RAILS_MASTER_KEY
-
-# Use a different ssh user than root
-# ssh:
-#   user: app
-
-# Use accessory services (secrets come from .kamal/secrets).
-# accessories:
-#   db:
-#     image: mysql:8.0
-#     host: 192.168.0.2
-#     # Change to 3306 to expose port to the world instead of just local network.
-#     port: "127.0.0.1:3306:3306"
-#     env:
-#       clear:
-#         MYSQL_ROOT_HOST: '%'
-#       secret:
-#         - MYSQL_ROOT_PASSWORD
-#     files:
-#       - config/mysql/production.cnf:/etc/mysql/my.cnf
-#       - db/production.sql:/docker-entrypoint-initdb.d/setup.sql
-#     directories:
-#       - data:/var/lib/mysql
-#   redis:
-#     image: valkey/valkey:8
-#     host: 192.168.0.2
-#     port: 6379
-#     directories:
-#       - data:/data
+accessories:
+  db:
+    image: postgres:18
+    host: 34.41.85.118
+    # Reachable only from the kamal Docker network, never from the internet.
+    env:
+      clear:
+        POSTGRES_USER: eli5ience
+        POSTGRES_DB: eli5ience_production
+      secret:
+        - POSTGRES_PASSWORD
+    # Tuned for the 1 GB box: Puma (3) + Solid Queue across four databases
+    # stays well under 30 connections.
+    cmd: postgres -c shared_buffers=32MB -c max_connections=30 -c work_mem=2MB -c maintenance_work_mem=16MB
+    # postgres:18 keeps its data under /var/lib/postgresql/18/docker, so mount
+    # the parent. No backups: recovery is a fresh volume plus db:seed.
+    directories:
+      - data:/var/lib/postgresql
