@@ -3,6 +3,18 @@ import { expect } from '@playwright/test';
 export const IS_LEGACY = (process.env.APP_ENV ?? 'legacy') === 'legacy';
 
 /**
+ * Matches the improvements heading for `count`, so "1 Annotation Improvement"
+ * does not also match "1 Annotation Improvements" or "11 Annotation ...".
+ * Legacy always says "Improvements"; the rebuilt app uses the singular for
+ * exactly one. Not `\b`: toContainText joins adjacent elements' text without
+ * spaces ("Rocket Science3 Annotation ImprovementsPost").
+ */
+export function improvementsHeading(count: number): RegExp {
+  const noun = count === 1 && !IS_LEGACY ? 'Improvement' : 'Improvements';
+  return new RegExp(`(?<!\\d)${count} Annotation ${noun}(?!s)`);
+}
+
+/**
  * Run `action`, retrying until it passes ONLY against the legacy app, whose
  * store/refetch races are documented in the specs that use this. The rebuilt
  * app must pass on the first attempt, so there `action` runs exactly once and

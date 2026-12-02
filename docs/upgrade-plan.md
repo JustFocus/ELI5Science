@@ -20,16 +20,16 @@ The `modernize` work is merged to `master`. The legacy app is tagged `legacy-bas
 *   Phase 3 steps a-c: Vite/React foundation, home, article page with annotations/improvements/comments, article form, profile.
 *   Modern visual baselines (`e2e/__screenshots__/modern/`), reviewed against legacy. Button colors darkened so white text meets 4.5:1.
 *   Removed Propshaft, `app/assets` and the legacy `frontend/`. Vite is the only asset build; Kamal bridges `public/vite` between deploys.
+*   UX nits: singular count headings (`lib/countLabel.ts`), and form errors from the server hide once their field is edited.
 
 **Verified state:**
 
-*   165 Rails tests (98.9% coverage), 108 Vitest tests, lint/typecheck/build, rubocop and brakeman are all clean.
+*   165 Rails tests (98.9% coverage), 113 Vitest tests, lint/typecheck/build, rubocop and brakeman are all clean.
 *   e2e: all 45 specs (8 visual, 37 functional) pass on the rebuilt app and on legacy (legacy defect specs are `test.fail(IS_LEGACY)`).
 
 **Next, Phase 3 final step (one agent):**
 
 1.  Add `@vitest/coverage-v8` to devDependencies and enforce 100% branch coverage on `app/frontend/lib/` in CI.
-2.  Small UX nits: singular headings ("1 Annotation Improvement"), and clear server 422 field errors when the field is edited.
 
 **Then Phase 4 (deploy):** the GCP e2-micro VM and static IP `34.41.85.118` are reserved (see below). Needs from the owner: SSH access for a new deploy key, and the DNS A record for `eli5ience.com`.
 
@@ -37,7 +37,7 @@ The `modernize` work is merged to `master`. The legacy app is tagged `legacy-bas
 
 *   Rails tests: `docker compose run --rm app bin/rails db:test:prepare test`.
 *   Legacy app for e2e: run from the `../eli5ience-legacy` worktree (`git worktree add ../eli5ience-legacy legacy-baseline` if missing). See `docker/legacy/README.md`.
-*   Reset the e2e database with `docker compose exec app bin/rails db:reset`, but only after the app has finished booting: the entrypoint runs `db:prepare` and seeds, and resetting during that races it.
+*   Reset the e2e database with `docker compose stop app && docker compose run --rm app bin/rails db:reset && docker compose start app`. `db:reset` fails while the app holds open connections (it can succeed right after a restart, before any request), and `db:seed:replant` keeps the ID sequence, which the visual specs depend on.
 
 Strategy: rebuild on a fresh Rails 8 skeleton, don't step through the upgrades
 ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import { AuthoredItem } from "~/components/article/AuthoredItem";
 import { BodyForm, errorMessage } from "~/components/article/BodyForm";
 import { useViewer } from "~/hooks/useViewer";
+import { countLabel } from "~/lib/countLabel";
 import { useCreateImprovement, useDeleteImprovement } from "~/queries";
 import type { Annotation } from "~/types/api";
 
@@ -14,7 +15,7 @@ export function ImprovementSection({ annotation }: { annotation: Annotation }) {
   return (
     <section className="improv-sec" aria-labelledby={headingId}>
       <h3 id={headingId} className="panel-heading-small">
-        {annotation.improvements.length} Annotation Improvements
+        {countLabel(annotation.improvements.length, "Annotation Improvement")}
       </h3>
       <BodyForm
         placeholder="Add an improvement..."

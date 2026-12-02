@@ -1,6 +1,7 @@
 import { AuthoredItem } from "~/components/article/AuthoredItem";
 import { BodyForm, errorMessage } from "~/components/article/BodyForm";
 import { useViewer } from "~/hooks/useViewer";
+import { countLabel } from "~/lib/countLabel";
 import { useCreateComment, useDeleteComment } from "~/queries";
 import type { Article } from "~/types/api";
 
@@ -14,7 +15,7 @@ export function CommentSection({ article }: { article: Article }) {
   return (
     <section className="well comment-sec" aria-labelledby={headingId} data-testid="comments">
       <h2 id={headingId} className="panel-heading-small">
-        {article.comments.length} Article Comments
+        {countLabel(article.comments.length, "Article Comment")}
       </h2>
       <BodyForm
         placeholder="Add a comment..."

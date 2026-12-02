@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest, signOutControl } from '../support/auth';
-import { IS_LEGACY, legacyRetry } from '../support/legacy';
+import { IS_LEGACY, improvementsHeading, legacyRetry } from '../support/legacy';
 import { routes } from '../support/routes';
 import { selectText } from '../support/selection';
 
@@ -119,7 +119,7 @@ test.describe('seed annotations (read only)', () => {
     const panel = annotationPanel(page);
     await expect(panel.getByRole('link', { name: 'TheRocketeer' })).toBeVisible();
     await expect(panel).toContainText('Rocket Science');
-    await expect(panel).toContainText('3 Annotation Improvements');
+    await expect(panel).toContainText(improvementsHeading(3));
   });
 
   test('a logged-in user selecting text that overlaps an annotation gets no form', async ({ page }) => {
