@@ -21,9 +21,10 @@ const FREEZE_MOTION_CSS = `
   }
 `;
 
-// Comment timestamps come from the browser clock and timezone, so they are
-// masked wherever they appear.
-const DATE_MASK = (page: Page): Locator[] => [page.locator('.comment-date')];
+// Comment and improvement timestamps depend on when the DB was seeded and on
+// the browser timezone, so they are masked wherever they appear: `.comment-date`
+// in legacy, `<time>` elements in the modern app.
+const DATE_MASK = (page: Page): Locator[] => [page.locator('.comment-date, time')];
 
 async function freezeAndSettle(page: Page): Promise<void> {
   await page.addStyleTag({ content: FREEZE_MOTION_CSS });

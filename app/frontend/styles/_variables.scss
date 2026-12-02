@@ -14,10 +14,13 @@ $navbar-border: #080808;
 $footer-bg: #555;
 $footer-text: #111;
 
-// Bootstrap 5 overrides (Bootstrap 3.3.5 colors and sizing)
-$primary: #428bca;
-$success: #5cb85c;
-$danger: #d9534f;
+// Bootstrap 5 overrides (Bootstrap 3.3.5 colors and sizing). The button colors
+// are BS3's darker hover shades, so white button text meets 4.5:1 (Bootstrap
+// picks dark text below $min-contrast-ratio). Links keep the lighter legacy
+// blue, which is what meets 4.5:1 on the black background.
+$primary: #3071a9;
+$success: #398439;
+$danger: #c9302c;
 $link-color: #428bca;
 $link-hover-color: #2a6496;
 $link-decoration: none;

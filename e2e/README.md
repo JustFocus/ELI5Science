@@ -13,6 +13,19 @@ npm install
 APP_ENV=legacy npm test
 ```
 
+## Running against the modern app
+
+Start the app with `docker compose up` and reset the DB (`docker compose exec app bin/rails db:reset`, after the app has finished booting). Run Playwright in the official image matching the `@playwright/test` version in `package-lock.json`, because the visual baselines were rendered there:
+
+```sh
+docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e -e APP_ENV=modern \
+  mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test
+```
+
+Running on the host works for the functional specs (`--project=chromium --no-deps`), but host font rendering fails the visual specs.
+
+## Options
+
 - `APP_ENV` (default `legacy`) selects route shapes (`support/routes.ts`) and the
   visual baseline folder (`__screenshots__/<APP_ENV>/`).
 - `BASE_URL` (default `http://localhost:3001` for legacy, `http://localhost:3000` for modern) is the app under test.
@@ -30,6 +43,8 @@ intentional UI change, regenerate and review the baselines:
 APP_ENV=legacy npx playwright test --update-snapshots
 git diff -- __screenshots__/
 ```
+
+For the modern app, add `--project=visual --update-snapshots=all` to the container command above.
 
 Generate baselines in the same environment that compares them (the Linux
 container or CI image), because font rendering differs across operating systems.
