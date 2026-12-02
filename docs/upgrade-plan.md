@@ -30,7 +30,7 @@ The `modernize` work is merged to `master`. The legacy app is tagged `legacy-bas
 
 Phase 3 is complete.
 
-**Then Phase 4 (deploy):** the GCP e2-micro VM and static IP `34.41.85.118` are reserved (see below). Needs from the owner: SSH access for a new deploy key, and the DNS A record for `eli5ience.com`.
+**Phase 4 (deploy):** configured. Kamal config, the deploy workflow and the runbook are in `docs/deploy.md`. Remaining: smoke-test production with the Playwright suite pointed at the live URL, then update the README links and screenshots.
 
 **Running things locally:**
 
@@ -174,14 +174,14 @@ Phase 4 - Production deploy with Kamal
     *   Reserved static external IP: `34.41.85.118` (the VM must be in the same region as the IP). Point the `eli5ience.com` A record at it.
     *   Fallback if GCP does not work out: AWS Lightsail 1 GB (~$7/mo).
 *   **Memory budget** (about 400-600 MB total):
-    *   One Puma process (`WEB_CONCURRENCY=1`, 3 threads).
-    *   Solid Queue inside Puma (`SOLID_QUEUE_IN_PUMA`); no separate job container.
+    *   One Puma process in single mode (no `WEB_CONCURRENCY`), 3 threads: about 95 MB.
+    *   No Solid Queue: the app enqueues no jobs, and Solid Queue in Puma forks four more processes (about +130 MB). Turn it on (`SOLID_QUEUE_IN_PUMA`) when a feature needs jobs.
     *   Postgres tuned small (`shared_buffers` ~32 MB, low `max_connections`).
     *   kamal-proxy.
     *   A 1-2 GB swap file on the host.
 *   Images are built in CI and only pulled by the server, so no build happens on the 1 GB box.
 *   **No backups.** The site's data has no value. Recovery means redeploying with a fresh database volume and running `db:seed` to restore the baseline content. `db:seed` must stay idempotent and runs on every deploy.
-*   Set up a container registry (GHCR). The domain is `eli5ience.com`, which the owner still holds.
+*   Container registry: GHCR (`ghcr.io/justfocus/eli5ience`). The domain is `eli5ience.com`, which the owner still holds; `www` redirects to the apex.
 *   `config/deploy.yml`:
     *   Web role behind kamal-proxy with Let's Encrypt.
     *   Postgres 18 accessory with a persistent volume.

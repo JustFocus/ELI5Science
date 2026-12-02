@@ -1,8 +1,10 @@
 #!/bin/bash -e
 
-# If running the rails server then create or migrate existing database
+# Before the server starts, create or migrate the databases and seed the
+# baseline content. db/seeds.rb is idempotent, so seeding every boot restores
+# the demo data after a fresh database volume.
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
-  ./bin/rails db:prepare
+  ./bin/rails db:prepare db:seed
 fi
 
 exec "${@}"

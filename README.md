@@ -23,7 +23,7 @@ docker compose down                           # stop (keeps the database, gem an
 
 - Stack: Ruby 4.0, Rails 8.1, Postgres 18, Node 24 (see `.node-version`). Gems and `node_modules` live in named volumes, so the first run is slower. The compose entrypoint reinstalls npm packages when `package-lock.json` changes.
 - `docker compose up` also runs the Vite dev server (`bin/dev` starts both). Edits under `app/frontend/` hot reload in the browser. Host ports are `APP_PORT` (Rails, default 3000) and `VITE_PORT` (Vite, default 3036), e.g. `APP_PORT=3041 VITE_PORT=3042 docker compose -p mine up`.
-- `config/master.key` is not committed. Development and tests do not need it; production does (`RAILS_MASTER_KEY`).
+- There is no Rails credentials file or `config/master.key`. Production secrets come from ENV; deploys are described in `docs/deploy.md`.
 - The legacy app (for the e2e baseline) runs separately on port 3001; see `docker/legacy/README.md` on the `legacy-baseline` tag.
 
 ### Frontend
