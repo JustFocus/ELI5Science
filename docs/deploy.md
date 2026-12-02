@@ -6,7 +6,7 @@ Production deploy
 How deploys happen
 ------------------
 
-`.github/workflows/deploy.yml` runs `bin/kamal deploy` after CI passes on a push to `master`: it builds the image on the runner, pushes it to `ghcr.io/justfocus/eli5ience`, and the server only pulls it. Run the workflow by hand (Actions > Deploy > Run workflow) to redeploy, or with `setup` for a new server.
+`.github/workflows/deploy.yml` runs `bin/kamal setup` (a deploy that also boots any missing accessory) after CI passes on a push to `master`: it builds the image on the runner, pushes it to `ghcr.io/justfocus/eli5ience`, and the server only pulls it. Run the workflow by hand (Actions > Deploy > Run workflow) to redeploy.
 
 On every boot the container runs `db:prepare db:seed` (`bin/docker-entrypoint`). The seeds are idempotent, so the demo content always exists.
 
@@ -32,7 +32,7 @@ New server
     echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
     ```
 
-4.  Run the Deploy workflow with `setup`.
+4.  Run the Deploy workflow.
 
 Operating it
 ------------

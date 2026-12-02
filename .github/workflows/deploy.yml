@@ -1,20 +1,13 @@
 name: Deploy
 
-# Deploys master to production after CI passes on it. Run it by hand with
-# `setup` once for a new server (installs kamal-proxy and boots Postgres before
-# the first deploy), or with `deploy` to redeploy. See docs/deploy.md.
+# Deploys master to production after CI passes on it, or by hand (Actions >
+# Deploy > Run workflow). See docs/deploy.md.
 on:
   workflow_run:
     workflows: [ CI ]
     types: [ completed ]
     branches: [ master ]
   workflow_dispatch:
-    inputs:
-      command:
-        description: Kamal command
-        type: choice
-        options: [ deploy, setup ]
-        default: deploy
 
 permissions:
   contents: read
@@ -34,7 +27,6 @@ jobs:
       name: production
       url: https://eli5science.app
     env:
-      KAMAL_COMMAND: ${{ inputs.command || 'deploy' }}
       KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
       SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
       POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
@@ -58,5 +50,7 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
 
-      - name: Kamal
-        run: bin/kamal "$KAMAL_COMMAND"
+      # `setup` = deploy plus "install Docker if missing" and "boot accessories
+      # that do not exist yet", so the same command works on a new server.
+      - name: Deploy
+        run: bin/kamal setup
