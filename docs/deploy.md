@@ -44,6 +44,32 @@ docker compose run --rm -v ~/.ssh/eli5ience_deploy:/home/rails/.ssh/id_ed25519:r
   -e KAMAL_REGISTRY_PASSWORD -e SECRET_KEY_BASE -e POSTGRES_PASSWORD app bin/kamal logs
 ```
 
-Aliases in `config/deploy.yml`: `logs`, `console`, `shell`, `dbc`.
+Aliases in `config/deploy.yml`: `logs`, `console`, `shell`, `dbc`. For a quick look, plain SSH also works (`ssh deploy@34.41.85.118`, then `docker ps`, `docker logs kamal-proxy`, or `docker exec <web container> ./bin/rails runner ...`).
+
+The owner keeps a copy of the production secrets outside the repo (`~/.config/eli5ience/production.env`, readable only by them); GitHub secrets cannot be read back.
+
+A container takes about 65 s to become healthy on the e2-micro (`deploy_timeout` in `config/deploy.yml` explains why), and a full deploy about 2.5 minutes.
+
+Smoke test
+----------
+
+The whole Playwright suite runs against production when the database is a fresh seed (the visual specs need the seed ids), from `e2e/`:
+
+```sh
+date -u +%FT%TZ   # note the start time
+docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e -e APP_ENV=modern \
+  -e BASE_URL=https://eli5science.app mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test
+```
+
+The functional specs create users, articles and comments on the live site. Delete them right after the run, in the web container, with the start time:
+
+```ruby
+t = Time.utc(2026, 12, 2, 22, 39, 45)
+ActiveRecord::Base.transaction do
+  [Improvement, Comment, Annotation, Article, User].each { |m| m.where(created_at: t..).destroy_all }
+end
+```
+
+Afterwards the counts should match a fresh seed (4 users, 6 articles, 23 annotations, 22 improvements, 14 comments).
 
 There are no backups by design. To start over: `bin/kamal accessory remove db`, delete `/home/deploy/eli5ience-db/data` on the server (the db accessory's `data` directory), then `bin/kamal accessory boot db` and redeploy; the seeds restore the demo content.

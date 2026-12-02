@@ -25,12 +25,14 @@ The `modernize` work is merged to `master`. The legacy app is tagged `legacy-bas
 
 **Verified state:**
 
-*   165 Rails tests (98.9% coverage), 113 Vitest tests, lint/typecheck/build, rubocop and brakeman are all clean.
+*   169 Rails tests (98.9% coverage), 113 Vitest tests, lint/typecheck/build, rubocop and brakeman are all clean.
 *   e2e: all 45 specs (8 visual, 37 functional) pass on the rebuilt app and on legacy (legacy defect specs are `test.fail(IS_LEGACY)`).
 
 Phase 3 is complete.
 
-**Phase 4 (deploy):** configured. Kamal config, the deploy workflow and the runbook are in `docs/deploy.md`. Remaining: smoke-test production with the Playwright suite pointed at the live URL, then update the README links and screenshots.
+**Phase 4 is complete.** https://eli5science.app is live; every merge to `master` deploys after CI passes. The full Playwright suite passed against production (one transient connection timeout, not reproduced in 33 reruns). Runbook: `docs/deploy.md`.
+
+**Next: Phase 5 (new features).**
 
 **Running things locally:**
 

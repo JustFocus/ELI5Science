@@ -1,10 +1,21 @@
 # ELI5ience
 
-- [Website Link][website]
+**Live: https://eli5science.app** (use "Log In as Guest" to try it without an account)
 
-A science focused app for annotating difficult to understand articles. Based on RapGenius.
+ELI5ience makes hard science articles understandable, in the style of RapGenius: select a passage of an article and attach an "explain like I'm five" annotation to it. Other readers can suggest improvements to annotations and comment on articles.
 
-ELI5ience was built with a Ruby on Rails backend, and a React.js frontend. It is being modernized (Rails 8 backend, rebuilt frontend); see `docs/upgrade-plan.md`.
+![Home page](./docs/screenshots/home.png)
+
+## Features
+
+- **Annotate by selecting text.** Logged-in users select a passage of the article body, and the new-annotation form opens beside it. Annotations cannot overlap (touching is fine); the rule is enforced on the server and mirrored in the browser.
+  ![Creating an annotation](./docs/screenshots/new-annotation.png)
+- **Annotated passages are highlighted links.** Opening one shows its explanation, its author's expertise and the suggested improvements, each with its own URL (`/articles/:id/annotations/:annotation_id`).
+  ![An open annotation](./docs/screenshots/annotation.png)
+- **Comments** on articles and **improvements** on annotations. Only the author can delete their own content, checked server-side.
+- **Accounts:** sign up with a username and a free-text expertise ("Astrophysicist"); profile pages list a user's articles; owners create and delete articles.
+
+Built in 2016 as an App Academy capstone (Rails 4, React 0.14 + Flux, Heroku), then rebuilt in 2026: Rails 8.1 JSON API, React 19 + TypeScript SPA built with Vite, Postgres 18, and a Playwright acceptance suite that also ran against the 2016 app. Deployed with Kamal to a single small VM (`docs/deploy.md`). The rebuild plan is `docs/upgrade-plan.md`; the 2016 code is at the `legacy-baseline` tag.
 
 ## Development
 
@@ -42,63 +53,6 @@ npm run test:coverage  # same, plus the 100% coverage gate on app/frontend/lib/ 
 
 The e2e suite is separate: see `e2e/README.md`.
 
-[website]: https://eli5science.app/
+## Original design docs
 
-##Main Features
-- Annotate articles by selecting text on the article page
-  ![Annotating articles](./docs/ELI5Annotation.png)
-  - Protections to prevent users from annotating over existing annotations. Screenshot and code demonstrating overlap protection below.
-  ![Overlap Protection](./docs/ELI5Overlap.png)
-  ```javascript
-    uniqueSelection: function(text, startIdx) {
-      var endIdx = startIdx + text.length;
-      var annStartIdx;
-      var annEndIdx;
-      for (var i = 0; i < this.state.article.annotations.length; i++) {
-        annStartIdx = this.state.article.annotations[i].selection_start;
-        annEndIdx = annStartIdx + this.state.article.annotations[i].selection_length;
-        if (
-            (startIdx >= annStartIdx && startIdx <= annEndIdx) ||
-            (endIdx >= annStartIdx && endIdx <= annEndIdx) ||
-            (startIdx <= annStartIdx && endIdx >= annEndIdx)
-          ){
-              return false;
-          }
-      }
-      return true;
-    },
-  ```
-- Article pages show all existing annotations as links that open in-page
-- Post and delete comments on articles
-- Post and delete improvements on annotations
-- User view changes based on login status, will show delete/create buttons only when logged in. Code below creates button or login heads-up based on current session:
-```javascript
-  postBtn: function(session) {
-    if (session.length === 0) {
-      return <div className='errPost'><a href='./session/new'>Login to post a comment!</a></div>;
-    } else {
-      return (
-        <input className="btn btn-xs btn-success comment-post-btn"
-          type="submit"
-          value="Post"/>
-      );
-    }
-  },
-```
-  ![Annotating articles](./docs/ELI5Login.png)
-  ![Annotating articles](./docs/ELI5Allow.png)
-- Create and delete articles
-- Sign Up/Login account management with user profiles
-
-
-
-##Additional Features
-- Custom authentication in rails
-- Session management on backend with frontend reference for tailored UX
-![Annotating articles](./docs/ELI5Allow.png)
-- Twitter bootstrap used for styling.
-
-
-#[Original Design Docs][ogdocs]
-
-[ogdocs]: ./docs/ogdocs.md
+The 2016 design docs are in [`docs/ogdocs.md`](./docs/ogdocs.md). They are historical; `docs/api.md` and `db/schema.rb` are current.
