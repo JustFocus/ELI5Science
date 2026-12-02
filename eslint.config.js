@@ -13,9 +13,6 @@ export default tseslint.config(
       "tmp/",
       "coverage/",
       "e2e/",
-      // Legacy React 0.14 code, deleted at the end of Phase 3.
-      "frontend/",
-      "app/assets/",
       "app/views/",
       "bin/",
       "config/",
