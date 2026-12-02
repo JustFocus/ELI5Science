@@ -95,7 +95,7 @@ Coverage targets
 Coverage is a smoke alarm, not a goal.
 
 *   Backend: SimpleCov at 95%+ line coverage on `app/models` and `app/controllers`.
-*   Frontend: 100% branch coverage on the offset and overlap modules, with no target for UI components.
+*   Frontend: 100% branch, line and function coverage on `app/frontend/lib/` (the offset, segmentation and overlap modules), enforced by `npm run test:coverage` in CI. No target for UI components.
 *   E2E: every flow in `AGENTS.md` has at least one spec, and every legacy defect has a regression test.
 
 Sequencing summary

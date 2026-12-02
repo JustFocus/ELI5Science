@@ -21,15 +21,14 @@ The `modernize` work is merged to `master`. The legacy app is tagged `legacy-bas
 *   Modern visual baselines (`e2e/__screenshots__/modern/`), reviewed against legacy. Button colors darkened so white text meets 4.5:1.
 *   Removed Propshaft, `app/assets` and the legacy `frontend/`. Vite is the only asset build; Kamal bridges `public/vite` between deploys.
 *   UX nits: singular count headings (`lib/countLabel.ts`), and form errors from the server hide once their field is edited.
+*   CI enforces 100% coverage of `app/frontend/lib/` (`npm run test:coverage`).
 
 **Verified state:**
 
 *   165 Rails tests (98.9% coverage), 113 Vitest tests, lint/typecheck/build, rubocop and brakeman are all clean.
 *   e2e: all 45 specs (8 visual, 37 functional) pass on the rebuilt app and on legacy (legacy defect specs are `test.fail(IS_LEGACY)`).
 
-**Next, Phase 3 final step (one agent):**
-
-1.  Add `@vitest/coverage-v8` to devDependencies and enforce 100% branch coverage on `app/frontend/lib/` in CI.
+Phase 3 is complete.
 
 **Then Phase 4 (deploy):** the GCP e2-micro VM and static IP `34.41.85.118` are reserved (see below). Needs from the owner: SSH access for a new deploy key, and the DNS A record for `eli5ience.com`.
 
@@ -55,7 +54,7 @@ Phase 0 - Security triage and repo hygiene (done)
 
 *   Deleted the committed private key, New Relic config, dead Cloudinary code, `.DS_Store` files, `.byebug_history`, stray files, and duplicate assets. Extended `.gitignore` to cover them.
 *   The leaked credentials are confirmed inactive or dead, so git history is intentionally not rewritten.
-*   The committed `bundle.js` and its map still contain the old Cloudinary values. They are kept for the Phase 1 legacy baseline and are deleted in Phase 3.
+*   The committed legacy `bundle.js` and its map contained the old Cloudinary values. They were kept for the Phase 1 baseline, deleted in Phase 3, and remain only on the `legacy-baseline` tag.
 
 Phase 1 - Legacy baseline and acceptance suite
 ----------------------------------------------------------
@@ -114,7 +113,7 @@ Phase 2 - Rails 8 backend (done)
 *   Real fixtures.
 *   CI on GitHub Actions: rubocop, brakeman, `bundler-audit`, and tests.
 
-Phase 3 - Frontend on React 19 + Vite (steps a-c done)
+Phase 3 - Frontend on React 19 + Vite (done)
 -----------------------------------------------------
 
 **Tooling:**
