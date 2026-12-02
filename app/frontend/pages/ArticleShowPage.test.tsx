@@ -175,7 +175,7 @@ describe("annotation panel", () => {
     const panel = await screen.findByTestId("annotation-panel");
     expect(panel).toHaveTextContent("Light from the sun.");
     expect(within(panel).getByRole("link", { name: "ada" })).toHaveAttribute("href", "/users/8");
-    expect(panel).toHaveTextContent("1 Annotation Improvements");
+    expect(within(panel).getByRole("heading", { name: "1 Annotation Improvement" })).toBeInTheDocument();
     const item = within(panel).getByRole("listitem");
     expect(item).toHaveTextContent("Say it simpler.");
     expect(within(item).getByRole("link", { name: "guest_user" })).toBeInTheDocument();
@@ -457,6 +457,25 @@ describe("comments", () => {
     expect(field).toHaveValue("draft");
   });
 
+  it("hides the posting error once the draft is edited, and shows it again on a failing resubmit", async () => {
+    serve(article(), guest, {
+      "POST /api/v1/articles/3/comments": () =>
+        jsonResponse({ error: { code: "validation_failed", message: "Body is too long", details: {} } }, 422),
+    });
+    renderPage();
+    const field = await screen.findByRole("textbox", { name: "Add a comment..." });
+    await userEvent.type(field, "draft");
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    expect(await screen.findByText("Body is too long")).toBeInTheDocument();
+
+    await userEvent.type(field, "!");
+    expect(screen.queryByText("Body is too long")).toBeNull();
+    expect(field).not.toHaveAttribute("aria-invalid");
+
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    expect(await screen.findByText("Body is too long")).toBeInTheDocument();
+  });
+
   it("falls back to a generic message for non-API errors", async () => {
     fetchMock.mockImplementation((input, init) =>
       init?.method === "POST"
@@ -479,7 +498,7 @@ describe("comments", () => {
     const button = await within(section).findByRole("button", { name: "Delete" });
     await userEvent.click(button);
     expect(confirmSpy).toHaveBeenCalledWith("Are you sure you want to delete your comment?");
-    await waitFor(() => expect(screen.getByText("1 Article Comments")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "1 Article Comment" })).toBeInTheDocument());
     expect(screen.queryByText("Great explanation!")).toBeNull();
   });
 

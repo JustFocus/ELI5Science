@@ -154,6 +154,43 @@ describe("ArticleFormPage", () => {
       expect(screen.getByRole("button", { name: "Create article" })).toBeEnabled();
     });
 
+    it("hides a server field error once that field is edited, and shows it again on a failing resubmit", async () => {
+      mockApi(aUser, {
+        "POST /api/v1/articles": () =>
+          Promise.resolve(
+            jsonResponse(
+              {
+                error: {
+                  code: "validation_failed",
+                  message: "Title is too long",
+                  details: { title: ["is too long (maximum is 200 characters)"], image_link: ["must be an http or https URL"] },
+                },
+              },
+              422,
+            ),
+          ),
+      });
+      renderPage();
+      await screen.findByRole("button", { name: "Create article" });
+      const title = screen.getByRole("textbox", { name: "Title" });
+      const imageLink = screen.getByRole("textbox", { name: "Image link (optional)" });
+      await userEvent.type(title, "My title");
+      await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "My body");
+      await userEvent.type(imageLink, "https://example.com/a b");
+      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      expect(await screen.findByText("must be an http or https URL")).toBeInTheDocument();
+
+      await userEvent.clear(imageLink);
+      await userEvent.type(imageLink, "https://example.com/ab");
+      expect(screen.queryByText("must be an http or https URL")).toBeNull();
+      expect(imageLink).not.toHaveAttribute("aria-invalid");
+      // The untouched field keeps its message.
+      expect(title).toHaveAccessibleDescription("is too long (maximum is 200 characters)");
+
+      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      expect(await screen.findByText("must be an http or https URL")).toBeInTheDocument();
+    });
+
     it("shows a whole-form error when the server rejects without field details", async () => {
       mockApi(aUser, {
         "POST /api/v1/articles": () =>

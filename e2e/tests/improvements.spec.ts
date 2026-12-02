@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest, signOutControl } from '../support/auth';
-import { IS_LEGACY, isApiPath, legacyRetry } from '../support/legacy';
+import { IS_LEGACY, improvementsHeading, isApiPath, legacyRetry } from '../support/legacy';
 import { routes } from '../support/routes';
 import { selectText } from '../support/selection';
 
@@ -145,11 +145,11 @@ test.describe('improvements', () => {
     const username = uniqueName('imp');
     await createOpenAnnotation(page, username);
     const panel = annotationPanel(page);
-    await expect(panel).toContainText('0 Annotation Improvements');
+    await expect(panel).toContainText(improvementsHeading(0));
 
     await postImprovement(page, 'Say more about beta.');
 
-    await expect(panel).toContainText('1 Annotation Improvements');
+    await expect(panel).toContainText(improvementsHeading(1));
     await expect(panel.getByText('Say more about beta.')).toBeVisible();
     await expect(panel.getByRole('listitem').getByRole('link', { name: username })).toBeVisible();
 
@@ -159,7 +159,7 @@ test.describe('improvements', () => {
       () => panel.getByRole('listitem').getByRole('button', { name: 'Delete' }).click(),
       'DELETE',
     );
-    await expect(panel).toContainText('0 Annotation Improvements');
+    await expect(panel).toContainText(improvementsHeading(0));
     await expect(panel.getByText('Say more about beta.')).toHaveCount(0);
   });
 
@@ -167,7 +167,7 @@ test.describe('improvements', () => {
     const articleId = await createOpenAnnotation(page, uniqueName('imp'));
     const panel = annotationPanel(page);
     await postImprovement(page, 'Owner suggestion.');
-    await expect(panel).toContainText('1 Annotation Improvements');
+    await expect(panel).toContainText(improvementsHeading(1));
 
     const guest = await otherSession(browser, baseURL);
     try {

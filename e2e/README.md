@@ -15,7 +15,7 @@ APP_ENV=legacy npm test
 
 ## Running against the modern app
 
-Start the app with `docker compose up` and reset the DB (`docker compose exec app bin/rails db:reset`, after the app has finished booting). Run Playwright in the official image matching the `@playwright/test` version in `package-lock.json`, because the visual baselines were rendered there:
+Start the app with `docker compose up`, then reset the DB with `docker compose stop app && docker compose run --rm app bin/rails db:reset && docker compose start app`. `db:reset` fails while the app holds open connections, and `db:seed:replant` keeps the old ID sequence, which breaks specs that open `/articles/1` and `/users/2`. Run Playwright in the official image matching the `@playwright/test` version in `package-lock.json`, because the visual baselines were rendered there:
 
 ```sh
 docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e -e APP_ENV=modern \

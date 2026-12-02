@@ -4,12 +4,20 @@ import { LOGIN_PATH } from "~/queries";
 import type { CreateArticleInput } from "~/types/api";
 import { TextAreaField, TextField } from "./FormField";
 import {
+  type ArticleField,
   type ArticleFormValues,
   type FieldMessages,
   validateArticle,
 } from "./articleValidation";
 
 const EMPTY_VALUES: ArticleFormValues = { title: "", body: "", imageLink: "" };
+
+/** Form value key -> the request body key its messages are keyed by. */
+const FIELD_KEYS: Record<keyof ArticleFormValues, ArticleField> = {
+  title: "title",
+  body: "body",
+  imageLink: "image_link",
+};
 
 interface ArticleFormProps {
   /** null while the viewer's login state is loading. */
@@ -31,20 +39,25 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
   // Set by a submit attempt that failed client-side. Once set, it is re-checked
   // on every edit so a message clears as soon as its field is fixed.
   const [clientErrors, setClientErrors] = useState<FieldMessages>({});
+  // Fields edited since the last submit. A server message describes the value
+  // that was submitted, so it is hidden once its field changes.
+  const [editedFields, setEditedFields] = useState<ReadonlySet<ArticleField>>(new Set());
 
   const hasClientErrors = Object.keys(clientErrors).length > 0;
-  const errors = hasClientErrors ? clientErrors : serverErrors;
+  const errors = hasClientErrors ? clientErrors : withoutFields(serverErrors, editedFields);
 
   function updateField(field: keyof ArticleFormValues, value: string) {
     const next = { ...values, [field]: value };
     setValues(next);
     if (hasClientErrors) setClientErrors(validateArticle(next));
+    if (!editedFields.has(FIELD_KEYS[field])) setEditedFields(new Set(editedFields).add(FIELD_KEYS[field]));
   }
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     const found = validateArticle(values);
     setClientErrors(found);
+    setEditedFields(new Set());
     if (Object.keys(found).length > 0) return;
 
     const imageLink = values.imageLink.trim();
@@ -109,4 +122,8 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
       </div>
     </form>
   );
+}
+
+function withoutFields(messages: FieldMessages, fields: ReadonlySet<ArticleField>): FieldMessages {
+  return Object.fromEntries(Object.entries(messages).filter(([field]) => !fields.has(field as ArticleField)));
 }

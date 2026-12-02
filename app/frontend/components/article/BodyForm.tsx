@@ -45,6 +45,10 @@ export function BodyForm({
   const viewer = useViewer();
   const errorId = useId();
   const [draft, setDraft] = useState("");
+  // The error describes the draft as it was submitted, so editing hides it
+  // until the next submit.
+  const [editedSinceSubmit, setEditedSinceSubmit] = useState(false);
+  const visibleError = editedSinceSubmit ? null : error;
 
   if (!viewer.ready) return null;
   if (!viewer.user) {
@@ -57,6 +61,7 @@ export function BodyForm({
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
+    setEditedSinceSubmit(false);
     try {
       await onSubmit(draft);
       setDraft("");
@@ -65,12 +70,17 @@ export function BodyForm({
     }
   }
 
+  function updateDraft(value: string) {
+    setDraft(value);
+    setEditedSinceSubmit(true);
+  }
+
   const fieldProps = {
     className: "form-control body-form-field",
     placeholder,
     "aria-label": placeholder,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? errorId : undefined,
+    "aria-invalid": visibleError ? true : undefined,
+    "aria-describedby": visibleError ? errorId : undefined,
     required: true,
     maxLength: MAX_BODY_LENGTH,
     value: draft,
@@ -79,13 +89,13 @@ export function BodyForm({
   return (
     <form className="body-form" onSubmit={(event) => void handleSubmit(event)}>
       {multiline ? (
-        <textarea {...fieldProps} rows={3} onChange={(event) => { setDraft(event.target.value); }} />
+        <textarea {...fieldProps} rows={3} onChange={(event) => { updateDraft(event.target.value); }} />
       ) : (
-        <input {...fieldProps} type="text" onChange={(event) => { setDraft(event.target.value); }} />
+        <input {...fieldProps} type="text" onChange={(event) => { updateDraft(event.target.value); }} />
       )}
-      {error != null && (
+      {visibleError != null && (
         <p id={errorId} className="form-error" role="alert">
-          {errorMessage(error)}
+          {errorMessage(visibleError)}
         </p>
       )}
       <div className="body-form-actions">
