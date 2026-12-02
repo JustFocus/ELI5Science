@@ -14,9 +14,9 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%# The header's Saturn logo on the navbar color. Vite fingerprints the URLs, so a new icon is not stuck in browser favicon caches. %>
+    <link rel="icon" href="<%= vite_asset_path "images/favicon.png" %>" type="image/png" sizes="512x512">
+    <link rel="apple-touch-icon" href="<%= vite_asset_path "images/apple-touch-icon.png" %>">
 
     <%# Theme stylesheet (Bootstrap + app styles) from app/frontend, shared by server-rendered pages and the SPA. %>
     <%= vite_client_tag %>

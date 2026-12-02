@@ -34,6 +34,18 @@ class SpaShellTest < ActionDispatch::IntegrationTest
     assert_no_match "Physicist", response.body
   end
 
+  test "every page links the fingerprinted Saturn favicon and touch icon" do
+    [ "/", "/session/new" ].each do |path|
+      get path
+      assert_select "link[rel=icon][type='image/png']", 1 do |(link)|
+        assert_match %r{\A/vite[^/]*/assets/favicon-[\w-]+\.png\z}, link["href"]
+      end
+      assert_select "link[rel=apple-touch-icon]", 1 do |(link)|
+        assert_match %r{\A/vite[^/]*/assets/apple-touch-icon-[\w-]+\.png\z}, link["href"]
+      end
+    end
+  end
+
   test "shell keeps the server-rendered navbar and footer" do
     get "/"
     assert_select "nav[aria-label=Main] a[href='/session/new']", "Log In / Guest"
