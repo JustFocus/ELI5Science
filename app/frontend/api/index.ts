@@ -11,6 +11,8 @@ import type {
   Improvement,
   MeResponse,
   UserProfile,
+  Votes,
+  VoteValue,
 } from "~/types/api";
 import { request } from "./client";
 
@@ -40,4 +42,11 @@ export const api = {
   createComment: (articleId: Id, input: CreateCommentInput) =>
     request<Comment>(`${base}/articles/${articleId}/comments`, { method: "POST", body: input }),
   deleteComment: (id: Id) => request<undefined>(`${base}/comments/${id}`, { method: "DELETE" }),
+
+  setArticleVote: (articleId: Id, value: VoteValue) =>
+    request<Votes>(`${base}/articles/${articleId}/vote`, { method: "PUT", body: { value } }),
+  clearArticleVote: (articleId: Id) => request<Votes>(`${base}/articles/${articleId}/vote`, { method: "DELETE" }),
+  setCommentVote: (commentId: Id, value: VoteValue) =>
+    request<Votes>(`${base}/comments/${commentId}/vote`, { method: "PUT", body: { value } }),
+  clearCommentVote: (commentId: Id) => request<Votes>(`${base}/comments/${commentId}/vote`, { method: "DELETE" }),
 };

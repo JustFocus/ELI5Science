@@ -13,6 +13,7 @@ Authoritative schema: `db/schema.rb`. Older design docs in `docs/` (schema, API,
 *   **Annotation** - belongs to an article; anchors to the body by `selection_start` + `selection_length` in UTF-16 code units. Must be in bounds and must not overlap other annotations (touching is allowed). Create via `Annotation.create_serialized!`, which locks the article row.
 *   **Improvement** - short suggestion attached to an annotation.
 *   **Comment** - attached to an article.
+*   **ArticleVote / CommentVote** - one like or dislike per user per article or comment (`choice` enum, API field `value`), never on the user's own content. Counts are computed per request by `VoteTally` (no counter columns), exposed as `votes: {likes, dislikes, mine}`.
 
 Every owned record has `user_id` (no `author_id`, `locked` or `background_link`). Foreign keys cascade on delete. Validation limits, offset rules and error messages are specified in `docs/api.md`; shared test vectors are in `docs/annotation_vectors.json`.
 
@@ -29,7 +30,8 @@ Core user flows
 2.  Article page: body on the left with annotated passages highlighted as links; right panel shows a tooltip, the selected annotation (with its improvements), or the new-annotation form; comments below.
 3.  Select text in the body -> if it does not overlap an existing annotation, the new-annotation form opens for that range (logged-in users only).
 4.  User profile page lists the user's articles; owners can create and delete articles.
-5.  Sign up / log in / log out are server-rendered Rails pages, not part of the SPA. The SPA routes are `/`, `/articles/new`, `/articles/:id`, `/articles/:id/annotations/:annotation_id` and `/users/:id`.
+5.  Logged-in users like or dislike other people's articles (article header) and comments; cards show the breakdown read-only.
+6.  Sign up / log in / log out are server-rendered Rails pages, not part of the SPA. The SPA routes are `/`, `/articles/new`, `/articles/:id`, `/articles/:id/annotations/:annotation_id` and `/users/:id`.
 
 Architecture
 ------------

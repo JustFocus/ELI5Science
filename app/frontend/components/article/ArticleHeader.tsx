@@ -1,7 +1,8 @@
 import { Link } from "react-router";
+import { ArticleVotes } from "~/components/article/ArticleVotes";
 import type { Article } from "~/types/api";
 
-/** Title box: title, submitter, their expertise, and the cover image when there is one. */
+/** Title box: title, submitter, their expertise, votes, and the cover image when there is one. */
 export function ArticleHeader({ article }: { article: Article }) {
   return (
     <header className="well art-details">
@@ -16,6 +17,7 @@ export function ArticleHeader({ article }: { article: Article }) {
             </>
           )}
         </p>
+        <ArticleVotes article={article} />
       </div>
       {article.image_link && (
         <img className="art-details-image" src={article.image_link} alt="" referrerPolicy="no-referrer" />

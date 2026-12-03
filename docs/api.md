@@ -12,8 +12,8 @@ Conventions
 *   **Keys:** `snake_case`. **Timestamps:** ISO 8601 UTC with milliseconds, e.g. `"2026-03-02T18:47:44.123Z"`. **Ids:** integers (bigint in the DB; always JSON numbers, safe in JS).
 *   **Ownership:** every owned resource (article, annotation, improvement, comment) exposes `user` as an embedded object `{id, username, expertise}`. There are no `author_id`, `user_id`, `username` or `expertise` keys at the resource level. `expertise` is a string or `null`. The DB uses `user_id` everywhere.
 *   **Authorization:** anyone logged in may create annotations, improvements and comments on any article. Only the owner of a record may delete it (an annotation owner cannot delete other users' improvements, and an article owner cannot delete other users' comments or annotations). Acting on a record you do not own returns 404, identical to a missing record, so existence is not leaked.
-*   **Mutation responses:** POST returns 201 and the created resource in the same shape as when nested in `GET /articles/:id`. DELETE returns 204 with no body. There is no PATCH or PUT anywhere in v1.
-*   **Cascades:** deleting an article deletes its annotations, improvements and comments. Deleting an annotation deletes its improvements.
+*   **Mutation responses:** POST returns 201 and the created resource in the same shape as when nested in `GET /articles/:id`. DELETE returns 204 with no body. The exception is votes: `PUT` and `DELETE .../vote` both return 200 with the target's fresh votes object. There is no PATCH anywhere in v1.
+*   **Cascades:** deleting an article deletes its annotations, improvements, comments and all their votes. Deleting an annotation deletes its improvements. Deleting a comment or a user deletes their votes.
 *   **Ordering:** article lists newest first (`created_at desc, id desc`). Within an article: annotations by `selection_start` ascending, comments and improvements by `created_at` ascending, `id` ascending as tiebreak.
 *   **N+1:** the backend eager-loads (`includes`) everything a response nests.
 
@@ -39,7 +39,7 @@ One shape for every non-2xx JSON response:
 | 401 | `unauthorized` | Non-GET request with no logged-in user |
 | 403 | `invalid_csrf_token` | CSRF token missing or wrong |
 | 404 | `not_found` | Record missing, **or exists but is not owned by the current user** (DELETE), or unknown route |
-| 422 | `validation_failed` | Validation failure on create (`details` populated) |
+| 422 | `validation_failed` | Validation failure on create or vote (`details` populated) |
 
 Order of checks: CSRF (403), authentication (401), existence and ownership (404), validation (422). Rate limiting is only on the HTML login page, not the API.
 
@@ -57,7 +57,8 @@ Order of checks: CSRF (403), authentication (401), existence and ownership (404)
   "image_link": "https://example.com/sky.jpg",
   "comments_count": 2,
   "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
-  "created_at": "2026-03-02T18:47:44.123Z"
+  "created_at": "2026-03-02T18:47:44.123Z",
+  "votes": { "likes": 4, "dislikes": 1, "mine": null }
 }
 ```
 
@@ -80,7 +81,9 @@ Order of checks: CSRF (403), authentication (401), existence and ownership (404)
 
 **Improvement:** `{ "id": 5, "annotation_id": 11, "body": "...", "user": {...}, "created_at": "..." }`
 
-**Comment:** `{ "id": 9, "article_id": 3, "body": "...", "user": {...}, "created_at": "..." }`
+**Comment:** `{ "id": 9, "article_id": 3, "body": "...", "user": {...}, "created_at": "...", "votes": {...} }`
+
+**Votes** (on articles, article summaries and comments): `{ "likes": 4, "dislikes": 1, "mine": "like" }`. `likes` and `dislikes` count every user's votes. `mine` is the current user's vote, `"like"`, `"dislike"` or `null` (always `null` when logged out). Annotations and improvements have no votes.
 
 Fields not listed (`background_link`, `locked`, `updated_at`) are dropped from the API: the frontend never used them.
 
@@ -117,7 +120,8 @@ Auth: none. 200, or 404 `not_found`. Profile plus that user's article summaries 
       "image_link": null,
       "comments_count": 2,
       "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
-      "created_at": "2026-03-02T18:47:44.123Z"
+      "created_at": "2026-03-02T18:47:44.123Z",
+      "votes": { "likes": 4, "dislikes": 1, "mine": null }
     }
   ]
 }
@@ -145,6 +149,7 @@ Auth: none. 200, or 404.
   "image_link": "https://example.com/sky.jpg",
   "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
   "created_at": "2026-03-02T18:47:44.123Z",
+  "votes": { "likes": 4, "dislikes": 1, "mine": "like" },
   "annotations": [
     {
       "id": 11,
@@ -171,7 +176,8 @@ Auth: none. 200, or 404.
       "article_id": 3,
       "body": "Great explanation!",
       "user": { "id": 9, "username": "guest_user", "expertise": null },
-      "created_at": "2026-03-02T19:10:00.000Z"
+      "created_at": "2026-03-02T19:10:00.000Z",
+      "votes": { "likes": 0, "dislikes": 0, "mine": null }
     }
   ]
 }
@@ -189,7 +195,7 @@ Auth: required. Request:
 
 `title` and `body` required. `image_link` optional, must be an `http` or `https` URL (parseable, with a host, at most 2048 chars) or `null`/omitted; empty string is treated as `null`. Any other scheme (`javascript:`, `data:`, `ftp:`) gives 422 with `details.image_link`.
 
-Response 201: the full article shape from `GET /articles/:id` with `"annotations": []` and `"comments": []`.
+Response 201: the full article shape from `GET /articles/:id` with `"annotations": []`, `"comments": []` and no votes.
 
 Errors: 401, 403, 422 (`details` keyed by `title`, `body`, `image_link`).
 
@@ -272,7 +278,8 @@ Auth: any logged-in user. Request: `{ "body": "Great explanation!" }`. Response 
   "article_id": 3,
   "body": "Great explanation!",
   "user": { "id": 9, "username": "guest_user", "expertise": null },
-  "created_at": "2026-03-02T19:10:00.000Z"
+  "created_at": "2026-03-02T19:10:00.000Z",
+  "votes": { "likes": 0, "dislikes": 0, "mine": null }
 }
 ```
 
@@ -281,6 +288,21 @@ Errors: 401, 403, 404 (article missing), 422 (`details.body`).
 ### DELETE /api/v1/comments/:id
 
 Auth: owner. 204. 404 otherwise.
+
+### PUT /api/v1/articles/:article_id/vote and PUT /api/v1/comments/:comment_id/vote
+
+Auth: any logged-in user except the author of the article or comment. Request: `{ "value": "like" }` or `{ "value": "dislike" }`. Sets the current user's vote, replacing a previous one; repeating it changes nothing. Response 200: the target's votes object, e.g. `{ "likes": 5, "dislikes": 1, "mine": "like" }`.
+
+Errors: 401, 403, 404 (article or comment missing), 422:
+
+*   `value` missing or not exactly the string `"like"` or `"dislike"` (numbers, other case, arrays): `details.value: ["is not included in the list"]`. An existing vote is left unchanged.
+*   Voting on your own article or comment: `details.value: ["can't be on your own article"]` (or `comment`). Votes exist to rank other people's content.
+
+One vote per user per article or comment is enforced by a unique index, so concurrent PUTs by the same user cannot create two votes.
+
+### DELETE /api/v1/articles/:article_id/vote and DELETE /api/v1/comments/:comment_id/vote
+
+Auth: any logged-in user. Clears the current user's vote (also fine when there is none). Response 200: the fresh votes object with `"mine": null`. Errors: 401, 403, 404 (article or comment missing).
 
 Routes summary
 --------------
@@ -298,6 +320,10 @@ POST   /api/v1/annotations/:annotation_id/improvements
 DELETE /api/v1/improvements/:id
 POST   /api/v1/articles/:article_id/comments
 DELETE /api/v1/comments/:id
+PUT    /api/v1/articles/:article_id/vote
+DELETE /api/v1/articles/:article_id/vote
+PUT    /api/v1/comments/:comment_id/vote
+DELETE /api/v1/comments/:comment_id/vote
 ```
 
 Nothing else is routed under `/api/v1` (no index/show/update for annotations, improvements, comments; unknown routes return 404 `not_found` JSON).
@@ -305,7 +331,7 @@ Nothing else is routed under `/api/v1` (no index/show/update for annotations, im
 Frontend client notes
 ---------------------
 
-*   TanStack Query keys: `["me"]`, `["articles"]`, `["articles", id]`, `["users", id]`. After a mutation, update or invalidate `["articles", id]` (and `["articles"]` for article create/delete and `comments_count`, `["users", id]` for article create/delete). No refetch-everything.
+*   TanStack Query keys: `["me"]`, `["articles"]`, `["articles", id]`, `["users", id]`. After a mutation, update or invalidate `["articles", id]` (and `["articles"]` for article create/delete, `comments_count` and article votes, `["users", id]` for article create/delete and article votes). Vote responses carry the new votes object, so the article or comment is patched in place. No refetch-everything.
 *   The fetch wrapper sends `credentials: "same-origin"`, `Accept: application/json`, and on non-GET `X-CSRF-Token`. It throws a typed `ApiError` carrying `status`, `code`, `message`, `details` parsed from the error shape; 204 resolves to `undefined`.
 *   On 401 the UI sends the user to the server-rendered login page.
 

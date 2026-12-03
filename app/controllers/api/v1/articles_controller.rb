@@ -5,10 +5,12 @@ module Api
 
       def index
         @articles = Article.includes(:user).order(created_at: :desc, id: :desc).limit(INDEX_LIMIT)
+        vote_tally.preload(@articles)
       end
 
       def show
         @article = Article.includes(:user, comments: :user, annotations: [ :user, { improvements: :user } ]).find(params[:id])
+        vote_tally.preload([ @article, *@article.comments ])
       end
 
       def create

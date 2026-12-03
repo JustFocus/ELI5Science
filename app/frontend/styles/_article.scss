@@ -44,6 +44,14 @@ $well-border: rgb(128 128 128 / 40%);
     margin: 0;
   }
 
+  .art-votes {
+    margin: 8px 0 0 -6px; // align the first icon with the text, not the button padding
+
+    .votes {
+      font-size: 0.875rem;
+    }
+  }
+
   .art-details-image {
     flex: 0 0 auto;
     align-self: flex-start;
@@ -221,9 +229,16 @@ $well-border: rgb(128 128 128 / 40%);
     overflow-wrap: anywhere;
   }
 
+  .authored-item-foot {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-left: 10px;
+  }
+
   .authored-item-date {
     display: block;
-    margin-left: 10px;
     font-size: 0.6875rem;
     color: #8a8a8a;
   }

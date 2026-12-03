@@ -11,6 +11,17 @@ export interface User {
   expertise: string | null;
 }
 
+/** A user's vote on an article or comment. */
+export type VoteValue = "like" | "dislike";
+
+/** Like/dislike breakdown of an article or comment. */
+export interface Votes {
+  likes: number;
+  dislikes: number;
+  /** The current user's vote; always null when logged out. */
+  mine: VoteValue | null;
+}
+
 /** GET /me. `user` is null when logged out. */
 export interface MeResponse {
   user: User | null;
@@ -26,6 +37,7 @@ export interface ArticleSummary {
   comments_count: number;
   user: User;
   created_at: Timestamp;
+  votes: Votes;
 }
 
 /** GET /articles */
@@ -59,6 +71,7 @@ export interface Comment {
   body: string;
   user: User;
   created_at: Timestamp;
+  votes: Votes;
 }
 
 /** GET /articles/:id and the response of POST /articles. */
@@ -69,6 +82,7 @@ export interface Article {
   image_link: string | null;
   user: User;
   created_at: Timestamp;
+  votes: Votes;
   /** Ordered by selection_start. */
   annotations: Annotation[];
   /** Ordered by created_at. */
@@ -101,6 +115,11 @@ export interface CreateImprovementInput {
 
 export interface CreateCommentInput {
   body: string;
+}
+
+/** PUT .../vote. Clearing a vote is DELETE .../vote. */
+export interface SetVoteInput {
+  value: VoteValue;
 }
 
 // Errors

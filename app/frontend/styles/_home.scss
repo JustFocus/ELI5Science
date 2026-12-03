@@ -50,8 +50,24 @@
     font-size: 0.8125rem;
   }
 
-  .comment-count {
+  .article-card-stats {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
     margin: auto 0 10px;
+
+    .votes {
+      margin-right: -6px; // right edge of the digits, not the padding, lines up with the card text
+    }
+
+    .vote {
+      min-width: 0;
+    }
+  }
+
+  .comment-count {
+    margin: 0;
     font-weight: bold;
     color: $subtle-text;
   }

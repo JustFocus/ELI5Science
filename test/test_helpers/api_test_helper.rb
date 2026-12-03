@@ -4,9 +4,10 @@ module ApiTestHelper
   TIMESTAMP = /\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\z/
 
   USER_SHAPE = { "id" => :integer, "username" => :string, "expertise" => :string_or_null }.freeze
+  VOTES_SHAPE = { "likes" => :integer, "dislikes" => :integer, "mine" => :vote_or_null }.freeze
   ARTICLE_SUMMARY_SHAPE = {
     "id" => :integer, "title" => :string, "excerpt" => :string, "image_link" => :string_or_null,
-    "comments_count" => :integer, "user" => USER_SHAPE, "created_at" => :timestamp
+    "comments_count" => :integer, "user" => USER_SHAPE, "created_at" => :timestamp, "votes" => VOTES_SHAPE
   }.freeze
   IMPROVEMENT_SHAPE = {
     "id" => :integer, "annotation_id" => :integer, "body" => :string, "user" => USER_SHAPE, "created_at" => :timestamp
@@ -16,11 +17,12 @@ module ApiTestHelper
     "body" => :string, "user" => USER_SHAPE, "improvements" => [ IMPROVEMENT_SHAPE ], "created_at" => :timestamp
   }.freeze
   COMMENT_SHAPE = {
-    "id" => :integer, "article_id" => :integer, "body" => :string, "user" => USER_SHAPE, "created_at" => :timestamp
+    "id" => :integer, "article_id" => :integer, "body" => :string, "user" => USER_SHAPE, "created_at" => :timestamp,
+    "votes" => VOTES_SHAPE
   }.freeze
   ARTICLE_SHAPE = {
     "id" => :integer, "title" => :string, "body" => :string, "image_link" => :string_or_null, "user" => USER_SHAPE,
-    "created_at" => :timestamp, "annotations" => [ ANNOTATION_SHAPE ], "comments" => [ COMMENT_SHAPE ]
+    "created_at" => :timestamp, "votes" => VOTES_SHAPE, "annotations" => [ ANNOTATION_SHAPE ], "comments" => [ COMMENT_SHAPE ]
   }.freeze
   USER_PROFILE_SHAPE = USER_SHAPE.merge("created_at" => :timestamp, "articles" => [ ARTICLE_SUMMARY_SHAPE ]).freeze
 
@@ -33,6 +35,11 @@ module ApiTestHelper
   def api_post(path, body = {}, headers = {})
     body = body.to_json unless body.is_a?(String)
     post path, params: body, headers: { "CONTENT_TYPE" => "application/json" }.merge(headers)
+  end
+
+  def api_put(path, body = {}, headers = {})
+    body = body.to_json unless body.is_a?(String)
+    put path, params: body, headers: { "CONTENT_TYPE" => "application/json" }.merge(headers)
   end
 
   def assert_error(status, code)
@@ -74,6 +81,7 @@ module ApiTestHelper
     when :integer then assert_kind_of Integer, actual, "#{path} should be an integer"
     when :string then assert_kind_of String, actual, "#{path} should be a string"
     when :string_or_null then assert(actual.nil? || actual.is_a?(String), "#{path} should be a string or null")
+    when :vote_or_null then assert_includes [ "like", "dislike", nil ], actual, "#{path} should be like, dislike or null"
     when :timestamp then assert_match TIMESTAMP, actual.to_s, "#{path} should be ISO 8601 UTC with milliseconds"
     else flunk "unknown shape type #{type.inspect}"
     end

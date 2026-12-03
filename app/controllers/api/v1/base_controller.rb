@@ -27,11 +27,19 @@ module Api
 
       skip_forgery_protection only: :route_not_found
 
+      helper_method :vote_tally
+
       def route_not_found
         render_error :not_found, "Not found", :not_found
       end
 
       private
+        # Shared by every view that renders a "votes" object. Controllers
+        # preload the records they render to avoid a query per record.
+        def vote_tally
+          @vote_tally ||= VoteTally.new(current_user)
+        end
+
         def request_authentication
           render_error :unauthorized, "You must be logged in", :unauthorized
         end
