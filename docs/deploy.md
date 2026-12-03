@@ -80,6 +80,6 @@ ActiveRecord::Base.transaction do
 end
 ```
 
-Afterwards the counts should match a fresh seed (4 users, 6 articles, 23 annotations, 22 improvements, 14 comments).
+Afterwards the counts should match a fresh seed (11 users, 18 articles, 59 annotations, 35 improvements, 59 comments, 114 article votes, 113 comment votes; `test/integration/seeds_test.rb` has the current numbers).
 
 There are no backups by design. To start over: `bin/kamal accessory remove db`, delete `/home/deploy/eli5science-db/data` on the server (the db accessory's `data` directory), then `bin/kamal accessory boot db` and redeploy; the seeds restore the demo content.

@@ -106,7 +106,7 @@ articles = [
     title: "Exoplanets",
     user: "AstroAmara",
     days_ago: 19,
-    image_link: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/TRAPPIST-1e_artist_impression_2018.png/960px-TRAPPIST-1e_artist_impression_2018.png",
+    image_link: "/seed-images/exoplanets.png",
     body: <<~TEXT.chomp
       An exoplanet is a planet that orbits a star other than the Sun. The first ones around a Sun-like star were confirmed in 1995, and today more than five thousand are known. Surveys suggest that most stars in the Milky Way have at least one planet.
 
@@ -163,7 +163,7 @@ articles = [
     title: "Plate Tectonics",
     user: "GeoGabe",
     days_ago: 12,
-    image_link: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Plates_tect2_en.svg/960px-Plates_tect2_en.svg.png",
+    image_link: "/seed-images/plate-tectonics.png",
     body: <<~TEXT.chomp
       Earth's outer shell is broken into seven or eight major plates, plus many smaller ones, that slowly move relative to each other. The plates are pieces of the lithosphere, the rigid layer made of the crust and the uppermost mantle, and they ride on a hotter, softer layer beneath called the asthenosphere.
 
@@ -178,7 +178,7 @@ articles = [
     title: "The Greenhouse Effect",
     user: "ClimateCal",
     days_ago: 3,
-    image_link: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/960px-The_Earth_seen_from_Apollo_17.jpg",
+    image_link: "/seed-images/greenhouse-effect.jpg",
     body: <<~TEXT.chomp
       The greenhouse effect is the process by which gases in a planet's atmosphere trap heat and keep the surface warmer than it would otherwise be. Without it, Earth's average surface temperature would be about -18 °C instead of the roughly 15 °C we enjoy.
 
@@ -221,7 +221,7 @@ articles = [
     title: "mRNA Vaccines",
     user: "BioChemBea",
     days_ago: 22,
-    image_link: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/SARS-CoV-2_without_background.png/960px-SARS-CoV-2_without_background.png",
+    image_link: "/seed-images/mrna-vaccines.png",
     body: <<~TEXT.chomp
       An mRNA vaccine teaches the immune system to recognize a germ by giving cells temporary instructions to make one harmless piece of it. The first mRNA vaccines were authorized in 2020 against COVID-19, but they were built on decades of earlier research.
 
