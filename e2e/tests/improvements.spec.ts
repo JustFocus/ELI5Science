@@ -26,7 +26,7 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
   // Wait for the POST to finish, then confirm the session on the home page.
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/users'),
-    page.getByRole('button', { name: 'Create Account', exact: true }).click(),
+    page.getByRole('button', { name: 'Create account', exact: true }).click(),
   ]);
   await page.goto(routes.home());
   await expect(signOutControl(page)).toBeVisible();
@@ -39,16 +39,16 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
 async function createOpenAnnotation(page: Page, username: string): Promise<number> {
   await signUp(page, username, 'Ornithologist');
   await page.goto(routes.newArticle());
-  await page.getByPlaceholder('Title').fill(uniqueName('Article '));
-  await page.getByPlaceholder('Body').fill(BODY);
-  await page.getByRole('button', { name: 'Create article' }).click();
+  await page.getByLabel('Title', { exact: true }).fill(uniqueName('Article '));
+  await page.getByLabel('Body', { exact: true }).fill(BODY);
+  await page.getByRole('button', { name: 'Publish article' }).click();
   await expect(page).toHaveURL(/articles\/\d+(\?.*)?$/);
   const articleId = Number(/articles\/(\d+)(\?.*)?$/.exec(page.url())![1]);
   await expect(articleBody(page)).toContainText('Alpha beta gamma delta.');
 
   await selectText(articleBody(page), 'Alpha beta');
-  await expect(page.getByText('Creating annotation for:')).toBeVisible();
-  await page.getByPlaceholder('Add annotation...').fill('First two letters.');
+  await expect(page.getByText('New annotation')).toBeVisible();
+  await page.getByPlaceholder("Explain it like I'm five...").fill('First two letters.');
   await page.getByRole('button', { name: 'Create annotation' }).click();
   await openAnnotation(page);
   return articleId;
@@ -78,10 +78,10 @@ async function settle(page: Page, write: () => Promise<void>, method: 'DELETE') 
 /** Post an improvement, then reload and reopen the annotation (see settle). */
 async function postImprovement(page: Page, text: string) {
   const panel = annotationPanel(page);
-  await panel.getByPlaceholder('Add an improvement...').fill(text);
+  await panel.getByPlaceholder('Suggest an improvement...').fill(text);
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && isApiPath(r.url(), 'improvements')),
-    panel.getByRole('button', { name: 'Post' }).click(),
+    panel.getByRole('button', { name: 'Suggest' }).click(),
   ]);
   await page.reload();
   await openAnnotation(page);
@@ -152,11 +152,11 @@ test.describe('improvements', () => {
   test('a logged-out user sees a login prompt instead of a post button', async ({ page }) => {
     // Seed annotation 1 on article 1 ("Oberth effect") has three improvements.
     await page.goto(routes.article(1));
-    await openAnnotation(page, 'Oberth effect', '3 Annotation Improvements');
+    await openAnnotation(page, 'Oberth effect', '3 suggested improvements');
     const panel = annotationPanel(page);
     await expect(panel.getByText('Need more detail').first()).toBeVisible();
-    await expect(panel.getByRole('link', { name: 'Login to suggest an improvement!' })).toBeVisible();
-    await expect(panel.getByRole('button', { name: 'Post' })).toHaveCount(0);
+    await expect(panel.getByRole('link', { name: 'Log in to suggest an improvement' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Suggest' })).toHaveCount(0);
     await expect(panel.getByRole('button', { name: 'Delete' })).toHaveCount(0);
   });
 });

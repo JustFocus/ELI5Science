@@ -1,72 +1,145 @@
 @use "variables" as *;
+@use "mixins" as *;
 
 // Server-rendered navbar and footer (app/views/layouts/application.html.erb).
 .site-header {
   position: sticky;
   top: 0;
   z-index: 1030;
+  border-bottom: 1px solid $glass-border;
+  background-color: $glass-bg-strong;
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: $glass-bg;
+    -webkit-backdrop-filter: $glass-blur;
+    backdrop-filter: $glass-blur;
+  }
 }
 
 .site-navbar {
-  --bs-navbar-padding-y: 0;
-  min-height: 52px;
-  background-color: $navbar-bg;
-  border-bottom: 1px solid $navbar-border;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  min-height: $navbar-height;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
 
-  .navbar-brand {
-    margin: 0;
-    padding: 0;
-    line-height: 0;
+// Wordmark: "ELI5" in the serif, "Science" in gold italic.
+.site-brand,
+.site-footer-brand {
+  font-family: $font-serif;
+  font-weight: 500;
+  color: $text-strong;
 
-    img {
-      display: block;
-    }
+  em {
+    font-weight: 500;
+    color: $gold;
+  }
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.5rem;
+  line-height: 1;
+
+  &:hover {
+    color: $text-strong;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
   }
 }
 
 .site-nav-links {
-  flex-direction: column;
-  align-items: flex-end;
-  text-align: right;
-  gap: 2px;
-
-  .nav-link {
-    --bs-nav-link-color: #{$link-color};
-    --bs-nav-link-hover-color: #{$link-hover-color};
-    padding: 0;
-    line-height: 18px;
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
   form {
     margin: 0;
   }
+}
 
-  // Sign Out sits under the welcome link, like the legacy btn-xs.
-  .btn-sm {
-    --bs-btn-padding-y: 0;
-    --bs-btn-padding-x: 0.4rem;
-    --bs-btn-color: #ccc;
-    --bs-btn-border-color: #666;
-    --bs-btn-hover-bg: #333;
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-border-color: #888;
-    line-height: 18px;
+.site-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: $text;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.site-nav-button {
+  padding: 0;
+  font-family: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.site-user:hover {
+  text-decoration: none;
+
+  .site-user-name {
+    text-decoration: underline;
   }
 }
 
 .site-footer {
   flex-shrink: 0;
-  padding: 0.5rem 0;
-  background-color: rgb(85 85 85 / 90%);
-  color: $footer-text;
+  border-top: 1px solid $glass-border;
+  font-size: 0.875rem;
+  color: $text-muted;
+  background-color: rgb(5 7 12 / 70%);
+}
 
-  .container {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
 
-  .footer-name {
-    font-weight: bold;
+.site-footer-brand {
+  font-size: 1rem;
+}
+
+.site-footer-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: $text;
+
+  &:hover {
+    color: #fff;
   }
+}
+
+// Flash messages from the server-rendered pages.
+.flash-alert,
+.flash-notice {
+  margin-top: 1.5rem;
 }

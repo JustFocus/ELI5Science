@@ -59,12 +59,12 @@ describe("ArticleFormPage", () => {
 
     renderPage();
 
-    expect(screen.getByRole("heading", { level: 1, name: "Create An Article!" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Write an article" })).toBeInTheDocument();
     // The fields appear once the login state is known.
     expect(await screen.findByRole("textbox", { name: "Title" })).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Body" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Image link (optional)" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Create article" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Image link" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Publish article" })).toBeInTheDocument();
   });
 
   describe("logged in", () => {
@@ -73,15 +73,15 @@ describe("ArticleFormPage", () => {
 
       renderPage();
 
-      expect(await screen.findByRole("button", { name: "Create article" })).toBeEnabled();
+      expect(await screen.findByRole("button", { name: "Publish article" })).toBeEnabled();
       expect(screen.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/");
-      expect(screen.queryByRole("link", { name: "Login to create an article!" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Log in to write an article" })).not.toBeInTheDocument();
     });
 
     it("shows the field messages without sending a request when the fields are empty", async () => {
       mockApi(aUser);
       renderPage();
-      const submit = await screen.findByRole("button", { name: "Create article" });
+      const submit = await screen.findByRole("button", { name: "Publish article" });
 
       await userEvent.click(submit);
 
@@ -94,12 +94,12 @@ describe("ArticleFormPage", () => {
     it("rejects a non-http image link before sending", async () => {
       mockApi(aUser);
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
 
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "Title");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "Body");
-      await userEvent.type(screen.getByRole("textbox", { name: "Image link (optional)" }), "javascript:alert(1)");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.type(screen.getByRole("textbox", { name: "Image link" }), "javascript:alert(1)");
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
       expect(screen.getByText("Image link must be an http or https URL.")).toBeInTheDocument();
       expect(postedBodies()).toEqual([]);
@@ -108,8 +108,8 @@ describe("ArticleFormPage", () => {
     it("clears a client message once its field is fixed", async () => {
       mockApi(aUser);
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await screen.findByRole("button", { name: "Publish article" });
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
       expect(screen.getByText("Title is required.")).toBeInTheDocument();
 
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "A title");
@@ -135,23 +135,23 @@ describe("ArticleFormPage", () => {
           ),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "My title");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "My body");
-      await userEvent.type(screen.getByRole("textbox", { name: "Image link (optional)" }), "https://example.com/a.png");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.type(screen.getByRole("textbox", { name: "Image link" }), "https://example.com/a.png");
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
       const title = await screen.findByRole("textbox", { name: "Title" });
       expect(screen.getByText("is too long (maximum is 200 characters)")).toBeInTheDocument();
       expect(title).toHaveAccessibleDescription("is too long (maximum is 200 characters)");
-      expect(screen.getByRole("textbox", { name: "Image link (optional)" })).toHaveAccessibleDescription(
-        "must be an http or https URL",
+      expect(screen.getByRole("textbox", { name: "Image link" })).toHaveAccessibleDescription(
+        "Optional. An http(s) link to the cover image. must be an http or https URL",
       );
       expect(screen.getByRole("textbox", { name: "Body" })).not.toHaveAttribute("aria-invalid");
 
       expect(title).toHaveValue("My title");
       expect(screen.getByRole("textbox", { name: "Body" })).toHaveValue("My body");
-      expect(screen.getByRole("button", { name: "Create article" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Publish article" })).toBeEnabled();
     });
 
     it("hides a server field error once that field is edited, and shows it again on a failing resubmit", async () => {
@@ -171,13 +171,13 @@ describe("ArticleFormPage", () => {
           ),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       const title = screen.getByRole("textbox", { name: "Title" });
-      const imageLink = screen.getByRole("textbox", { name: "Image link (optional)" });
+      const imageLink = screen.getByRole("textbox", { name: "Image link" });
       await userEvent.type(title, "My title");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "My body");
       await userEvent.type(imageLink, "https://example.com/a b");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
       expect(await screen.findByText("must be an http or https URL")).toBeInTheDocument();
 
       await userEvent.clear(imageLink);
@@ -187,7 +187,7 @@ describe("ArticleFormPage", () => {
       // The untouched field keeps its message.
       expect(title).toHaveAccessibleDescription("is too long (maximum is 200 characters)");
 
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
       expect(await screen.findByText("must be an http or https URL")).toBeInTheDocument();
     });
 
@@ -197,10 +197,10 @@ describe("ArticleFormPage", () => {
           Promise.resolve(jsonResponse({ error: { code: "validation_failed", message: "Nope", details: {} } }, 422)),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "T");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "B");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
       expect(await screen.findByRole("alert")).toHaveTextContent("Could not create the article");
       expect(screen.getByRole("alert")).toHaveTextContent("Nope");
@@ -212,12 +212,12 @@ describe("ArticleFormPage", () => {
         "POST /api/v1/articles": () => new Promise<Response>((resolve) => (finish = resolve)),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "T");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "B");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
-      expect(screen.getByRole("button", { name: "Create article" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Publish article" })).toBeDisabled();
 
       finish(jsonResponse(anArticle({ id: 9 }), 201));
       expect(await screen.findByText("Article 9 page")).toBeInTheDocument();
@@ -228,10 +228,10 @@ describe("ArticleFormPage", () => {
         "POST /api/v1/articles": () => Promise.resolve(jsonResponse(anArticle({ id: 42, title: "Sky" }), 201)),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "  Sky  ");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "Blue light");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
       expect(await screen.findByText("Article 42 page")).toBeInTheDocument();
       expect(postedBodies()).toEqual([{ title: "Sky", body: "Blue light", image_link: null }]);
@@ -242,11 +242,11 @@ describe("ArticleFormPage", () => {
         "POST /api/v1/articles": () => Promise.resolve(jsonResponse(anArticle({ id: 5 }), 201)),
       });
       renderPage();
-      await screen.findByRole("button", { name: "Create article" });
+      await screen.findByRole("button", { name: "Publish article" });
       await userEvent.type(screen.getByRole("textbox", { name: "Title" }), "T");
       await userEvent.type(screen.getByRole("textbox", { name: "Body" }), "B");
-      await userEvent.type(screen.getByRole("textbox", { name: "Image link (optional)" }), "https://example.com/x.jpg");
-      await userEvent.click(screen.getByRole("button", { name: "Create article" }));
+      await userEvent.type(screen.getByRole("textbox", { name: "Image link" }), "https://example.com/x.jpg");
+      await userEvent.click(screen.getByRole("button", { name: "Publish article" }));
 
       await waitFor(() => {
         expect(postedBodies()).toHaveLength(1);
@@ -261,9 +261,9 @@ describe("ArticleFormPage", () => {
 
       renderPage();
 
-      const login = await screen.findByRole("link", { name: "Login to create an article!" });
+      const login = await screen.findByRole("link", { name: "Log in to write an article" });
       expect(login).toHaveAttribute("href", "/session/new");
-      expect(screen.queryByRole("button", { name: "Create article" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Publish article" })).not.toBeInTheDocument();
     });
   });
 });

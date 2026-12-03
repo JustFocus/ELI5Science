@@ -61,8 +61,9 @@ export function AnnotationPanel({
                 That annotation no longer exists. <Link to={`/articles/${article.id}`}>Back to the article</Link>
               </p>
             )}
+            <p className="panel-eyebrow">Explain a passage</p>
             <p className="panel-hint">
-              <strong>Select text to create an annotation, or click a highlighted link to display one</strong>
+              Select any passage to explain it in plain words, or open a highlighted one to read its explanation.
             </p>
           </>
         )}
@@ -71,7 +72,7 @@ export function AnnotationPanel({
   }
 
   return (
-    <aside className="well art-panel" aria-label="Annotation" data-testid="annotation-panel">
+    <aside className="art-panel" aria-label="Annotation" data-testid="annotation-panel">
       {content}
     </aside>
   );

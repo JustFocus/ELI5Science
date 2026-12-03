@@ -1,0 +1,41 @@
+@use "variables" as *;
+
+// Alerts (flash messages, ErrorState), loading and empty states, tuned for the
+// dark theme. Bootstrap's defaults are light tints with dark text.
+.alert {
+  --bs-alert-border-radius: #{$radius-sm};
+  font-size: 0.9375rem;
+}
+
+.alert-danger {
+  --bs-alert-color: #ffd2ce;
+  --bs-alert-bg: rgb(201 48 44 / 22%);
+  --bs-alert-border-color: rgb(255 157 149 / 35%);
+  --bs-alert-link-color: #fff;
+}
+
+.alert-info {
+  --bs-alert-color: #d8e9ff;
+  --bs-alert-bg: rgb(86 156 230 / 18%);
+  --bs-alert-border-color: rgb(156 202 255 / 30%);
+  --bs-alert-link-color: #fff;
+}
+
+.status-message {
+  padding: 1rem 0 3rem;
+  color: $text-muted;
+
+  .spinner-border {
+    color: $gold;
+  }
+
+  h1 {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.form-error {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+  color: $danger-text;
+}

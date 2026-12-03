@@ -6,22 +6,35 @@ import { useArticles } from "~/queries";
 /** Route: / */
 export function HomePage() {
   const articles = useArticles();
+  // The newest article is featured; the rest fill the grid.
+  const [featured, ...rest] = articles.data?.articles ?? [];
 
   return (
     <>
-      <section className="jumbotron">
-        <div className="container">
-          <h1 className="jumbotron-title">Welcome to ELI5Science!</h1>
-          <p className="jumbotron-subtitle">
-            Annotate science-based articles with &quot;ELI5&quot; (Explain Like I&apos;m 5) breakdowns.
-          </p>
-          <Link className="btn btn-success btn-sm" to="/articles/new">
-            Create article <span aria-hidden="true">&raquo;</span>
+      <section className="hero container">
+        <h1 className="hero-title">
+          Hard science, <span className="hero-title-line">explained <em>like you&apos;re five.</em></span>
+        </h1>
+        <p className="hero-lede">
+          Experts post the article. Anyone can highlight a passage and explain it in plain words.
+        </p>
+        <div className="hero-actions">
+          <Link className="btn btn-primary btn-lg" to="/articles/new">
+            Write an article
           </Link>
+          <a className="hero-secondary" href="#articles">
+            Start reading
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14M6 13l6 6 6-6" />
+            </svg>
+          </a>
         </div>
       </section>
 
-      <section className="container" aria-label="Articles">
+      <section id="articles" className="container home-articles" aria-labelledby="latest-articles">
+        <h2 id="latest-articles" className="section-eyebrow">
+          Latest articles
+        </h2>
         {articles.isPending && <LoadingState label="Loading articles..." />}
         {articles.isError && (
           <ErrorState
@@ -31,16 +44,19 @@ export function HomePage() {
           />
         )}
         {articles.isSuccess &&
-          (articles.data.articles.length === 0 ? (
-            <p className="status-message">No articles yet. Be the first to create one!</p>
+          (featured === undefined ? (
+            <p className="status-message">No articles yet. Be the first to write one!</p>
           ) : (
-            <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-2 article-grid">
-              {articles.data.articles.map((article) => (
-                <div className="col" key={article.id}>
-                  <ArticleCard article={article} />
+            <>
+              <ArticleCard article={featured} variant="featured" />
+              {rest.length > 0 && (
+                <div className="article-grid">
+                  {rest.map((article) => (
+                    <ArticleCard key={article.id} article={article} />
+                  ))}
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           ))}
       </section>
     </>

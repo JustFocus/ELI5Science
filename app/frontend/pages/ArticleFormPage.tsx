@@ -29,11 +29,14 @@ export function ArticleFormPage() {
   const formError = createArticle.error && Object.keys(serverErrors).length === 0 ? createArticle.error : null;
 
   return (
-    <div className="form-page">
+    <div className="container form-page">
       <section className="form-panel" aria-labelledby="article-form-title">
         <h1 id="article-form-title" className="form-panel-title">
-          Create An Article!
+          Write an article
         </h1>
+        <p className="form-panel-lede">
+          Once it&apos;s posted, anyone can highlight a passage and explain it in plain words.
+        </p>
 
         {me.isPending && <LoadingState label="Checking your login..." />}
         {me.isError && (

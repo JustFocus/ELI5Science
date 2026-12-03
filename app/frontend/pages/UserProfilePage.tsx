@@ -12,7 +12,7 @@ export function UserProfilePage() {
   const profile = useUser(Number(id));
 
   return (
-    <div className="profile-page">
+    <div className="container profile-page">
       {profile.isPending && <LoadingState label="Loading profile..." />}
       {profile.isError &&
         (profile.error instanceof ApiError && profile.error.status === 404 ? (
@@ -53,7 +53,6 @@ function ProfileView({ profile }: { profile: UserProfile }) {
       {deleteArticle.isError && <ErrorState title="Could not delete the article" error={deleteArticle.error} />}
 
       <ProfileArticles
-        username={profile.username}
         articles={profile.articles}
         isOwner={isOwner}
         deletingId={deleteArticle.isPending ? deleteArticle.variables.id : undefined}

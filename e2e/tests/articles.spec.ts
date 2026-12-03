@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { loginAsGuest } from '../support/auth';
-import { createArticleControl, viewArticleControl } from '../support/home';
+import { articleCardLink, createArticleControl } from '../support/home';
 import { routes } from '../support/routes';
 import { SEED_ARTICLE_TITLES } from '../support/seed';
 
@@ -26,20 +26,16 @@ test.describe('articles', () => {
     }
   });
 
-  test('View article opens the article with its title, author and body', async ({ page }) => {
+  test('a home card opens the article with its title, author and body', async ({ page }) => {
     await page.goto(routes.home());
 
-    // Each card is a heading followed by its own "View article" control, so the
-    // control is found through the card heading.
-    await viewArticleControl(page, SEED_ARTICLE_TITLE).click();
+    await articleCardLink(page, SEED_ARTICLE_TITLE).click();
 
-    await expect(page.getByRole('heading', { name: SEED_ARTICLE_TITLE, level: 1 })).toBeVisible();
-    // The author also appears on comments, so scope to the "Submitted by" line.
+    const title = page.getByRole('heading', { name: SEED_ARTICLE_TITLE, level: 1 });
+    await expect(title).toBeVisible();
+    // The author also appears on comments, so scope to the article header.
     await expect(
-      page
-        .getByText('Submitted by:')
-        .locator('xpath=..')
-        .getByRole('link', { name: SEED_AUTHOR, exact: true }),
+      title.locator('xpath=ancestor::header').getByRole('link', { name: SEED_AUTHOR, exact: true }),
     ).toBeVisible();
     await expect(page.getByText(SEED_BODY_PHRASE)).toBeVisible();
   });
@@ -56,7 +52,7 @@ test.describe('articles', () => {
 
     await page.getByRole('textbox', { name: 'Title', exact: true }).fill(title);
     await page.getByRole('textbox', { name: 'Body', exact: true }).fill(body);
-    await page.getByRole('button', { name: 'Create article', exact: true }).click();
+    await page.getByRole('button', { name: 'Publish article', exact: true }).click();
 
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
     await expect(page.getByText(body, { exact: true })).toBeVisible();
@@ -70,7 +66,7 @@ test.describe('articles', () => {
   }) => {
     await page.goto(routes.newArticle());
 
-    await expect(page.getByRole('link', { name: 'Login to create an article!', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Create article', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Log in to write an article', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Publish article', exact: true })).toHaveCount(0);
   });
 });

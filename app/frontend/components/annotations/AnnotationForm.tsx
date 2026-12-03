@@ -21,17 +21,13 @@ export function AnnotationForm({ articleId, selection, onCreated, onCancel }: An
 
   return (
     <div className="annotation-form">
-      <p>
-        <strong>Creating annotation for:</strong>
-      </p>
-      <blockquote className="selected-text">
-        <em>&quot;{selection.text}&quot;</em>
-      </blockquote>
+      <p className="panel-eyebrow">New annotation</p>
+      <blockquote className="selected-text">&ldquo;{selection.text}&rdquo;</blockquote>
       <BodyForm
         key={`${selection.start}:${selection.length}`}
-        placeholder="Add annotation..."
+        placeholder="Explain it like I'm five..."
         submitLabel="Create annotation"
-        loginPrompt="Login to create an annotation!"
+        loginPrompt="Log in to explain this passage"
         multiline
         onSubmit={async (body) => {
           const annotation = await create.mutateAsync({

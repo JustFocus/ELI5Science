@@ -1,100 +1,148 @@
 @use "variables" as *;
+@use "mixins" as *;
 
-// Article page: header box, body, annotation panel and comments.
+// Article page: cover, body text, annotation panel and discussion.
 // Highlight colors come from the --eli-annotation-* custom properties in _base.scss.
 
-$well-border: rgb(128 128 128 / 40%);
-
 .art-page {
-  padding-top: 20px;
-  padding-bottom: 30px;
-}
-
-.well {
-  margin-bottom: 20px;
-  padding: 19px;
-  background-color: $panel-bg;
-  color: $panel-text;
-  border: 1px solid $well-border;
-  border-radius: 4px;
-}
-
-.art-details {
   display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: 20px;
-  min-height: 182px;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-top: 2rem;
+  padding-bottom: 5.5rem;
+}
 
-  .art-details-text {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-width: 0;
-  }
+// Cover: title block, with the image as a banner behind it when there is one.
+.art-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border: 1px solid $glass-border;
+  border-radius: 16px;
 
-  h1 {
-    margin: 20px 0 0;
-    font-size: 2.25rem; // 36px
-    font-weight: 500;
-    overflow-wrap: anywhere;
-  }
+  &.art-cover-with-image {
+    min-height: 22.5rem;
 
-  .art-details-meta {
-    margin: 0;
-  }
-
-  .art-votes {
-    margin: 8px 0 0 -6px; // align the first icon with the text, not the button padding
-
-    .votes {
-      font-size: 0.875rem;
+    // Scrim over the image, dark at the bottom where the title sits.
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgb(5 7 12 / 10%) 0%, rgb(5 7 12 / 55%) 45%, rgb(5 7 12 / 94%) 100%);
     }
   }
 
-  .art-details-image {
-    flex: 0 0 auto;
-    align-self: flex-start;
-    width: 116px;
-    height: 145px;
-    object-fit: cover;
-    border: 1px solid $well-border;
-    border-radius: 4px;
+  &:not(.art-cover-with-image) {
+    @include glass(16px);
   }
 }
 
-// Body left, panel right, same width. Stacked on small screens.
+.art-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  background-color: #fff; // transparent diagrams read on white, as on their source pages
+}
+
+.art-cover-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2.5rem 3rem;
+
+  @media (max-width: 575.98px) {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+.art-cover-eyebrow {
+  @include eyebrow;
+}
+
+.art-cover-title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.art-cover-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+  color: #c9cdd6;
+
+  .art-byline {
+    margin: 0;
+
+    a {
+      font-weight: 500;
+      color: $text-strong;
+    }
+  }
+
+  .votes {
+    font-size: 0.875rem;
+  }
+}
+
+// Body left, panel right. Stacked on small screens.
 .art-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0 20px;
+  gap: 2.5rem;
   align-items: start;
 
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 992px) {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 3rem;
+  }
+
+  @media (min-width: 1200px) {
+    grid-template-columns: minmax(0, 1fr) 24rem;
   }
 }
 
 .art-body {
-  font-size: 0.875rem; // 14px, as legacy
-  line-height: 1.45;
+  max-width: 66ch;
+  font-family: $font-serif;
+  font-size: 1.375rem; // 22px
+  line-height: 1.7;
+  color: $text-reading;
   white-space: pre-wrap; // keeps the newlines annotation offsets count
   overflow-wrap: anywhere;
+
+  @media (max-width: 575.98px) {
+    font-size: 1.1875rem;
+  }
 }
 
 .ann-link {
-  padding: 0 1px;
   color: var(--eli-annotation-color);
+  text-decoration: underline;
+  text-decoration-color: var(--eli-annotation-underline);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   background-color: var(--eli-annotation-bg);
-  border-bottom: 1px solid var(--eli-annotation-underline);
   border-radius: 2px;
-  text-decoration: none;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    background-color: var(--eli-annotation-hover-bg);
     color: var(--eli-annotation-active-color);
+    text-decoration-color: var(--eli-annotation-active-underline);
+    background-color: var(--eli-annotation-hover-bg);
   }
 
   &:focus-visible {
@@ -104,28 +152,66 @@ $well-border: rgb(128 128 128 / 40%);
 
   &[aria-current="true"] {
     color: var(--eli-annotation-active-color);
+    text-decoration-color: var(--eli-annotation-active-underline);
     background-color: var(--eli-annotation-active-bg);
-    border-bottom-color: var(--eli-annotation-active-underline);
   }
 }
 
 .art-panel {
-  position: sticky;
-  top: 72px; // below the sticky navbar
-  max-height: calc(100vh - 92px);
-  overflow-y: auto;
+  @include glass;
 
-  .panel-hint {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 1.75rem;
+
+  @media (min-width: 992px) {
+    position: sticky;
+    top: calc(#{$navbar-height} + 1.5rem);
+    max-height: calc(100vh - #{$navbar-height} - 3rem);
+    overflow-y: auto;
+  }
+
+  > * {
     margin: 0;
   }
 
+  .annotation-detail,
+  .annotation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+
+    > * {
+      margin: 0;
+    }
+  }
+
+  .panel-eyebrow {
+    @include eyebrow;
+
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+
+    &::before {
+      content: "";
+      width: 1.5rem;
+      height: 2px;
+      background-color: $gold;
+    }
+  }
+
+  .panel-hint {
+    color: #c9cdd6;
+  }
+
   .panel-notice {
-    margin: 0 0 15px;
-    padding: 8px 12px;
-    color: #f5d9a3;
-    background-color: rgb(240 173 78 / 14%);
-    border-left: 3px solid #f0ad4e;
-    border-radius: 3px;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.875rem;
+    color: #f5dcae;
+    background-color: rgb(230 181 102 / 12%);
+    border-radius: $radius-sm;
 
     a {
       color: inherit;
@@ -134,75 +220,88 @@ $well-border: rgb(128 128 128 / 40%);
   }
 
   .annotation-text {
-    margin-bottom: 20px;
+    font-family: $font-serif;
+    font-size: 1.3125rem;
+    line-height: 1.5;
+    color: $text-strong;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
   .annotation-by {
-    margin-bottom: 20px;
-
-    .btn {
-      margin-left: 8px;
-    }
+    font-size: 0.8125rem;
+    color: $text-muted;
   }
 
   .selected-text {
-    margin: 0 0 20px;
     max-height: 9rem;
     overflow-y: auto;
+    font-family: $font-serif;
+    font-size: 1.125rem;
+    font-style: italic;
+    line-height: 1.5;
+    color: #e9dcc4;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 }
 
-.byline-expertise {
-  color: $muted-text;
-}
-
-// Heading with a rule under it, used for the improvement and comment counts.
-.panel-heading-small {
-  margin: 0 0 12px;
-  padding-bottom: 2px;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  border-bottom: 1px solid $panel-border;
-}
-
+// Improvements: a quiet list hanging off a hairline, then the suggest form.
 .improv-sec {
-  // Fills the panel exactly: no extra width or offset (legacy narrowed it to 85%).
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid $hairline;
+
+  .body-form {
+    margin: 0;
+  }
+}
+
+.improv-heading {
   margin: 0;
+  font-family: $font-sans;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: $text;
 }
 
-.body-form {
-  margin-bottom: 15px;
+.improv-list:empty {
+  display: none;
+}
 
-  .body-form-field {
-    background-color: $panel-bg;
-    color: $panel-text;
-    border-color: $panel-border;
-    resize: vertical;
+.improv-list .authored-item {
+  padding: 0 0 0 1rem;
+  border-left: 1px solid $hairline;
 
-    &::placeholder {
-      color: $muted-text;
-    }
+  & + .authored-item {
+    margin-top: 0.875rem;
   }
 
-  .body-form-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
+  .authored-item-meta {
+    order: 2;
+    font-size: 0.75rem;
+  }
+
+  .authored-item-body {
+    order: 1;
+    margin: 0 0 0.125rem;
+    font-family: $font-sans;
+    font-size: 0.9375rem;
+    color: #e3e6ec;
   }
 }
 
-.form-error {
-  margin: 8px 0 0;
-  color: #ff8b88;
-}
+// Shared by comments and improvements.
+.byline-name {
+  font-weight: 500;
+  color: $text;
 
-.login-prompt {
-  margin: 0 0 15px;
+  &:hover {
+    color: #fff;
+  }
 }
 
 .authored-list {
@@ -212,39 +311,104 @@ $well-border: rgb(128 128 128 / 40%);
 }
 
 .authored-item {
-  padding: 10px 0 10px 15px;
+  display: flex;
+  flex-direction: column;
 
-  .authored-item-head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    color: $muted-text;
+  .authored-item-meta {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: $text-muted;
   }
 
   .authored-item-body {
-    margin: 8px 0 6px 10px;
-    color: $panel-text;
+    margin: 0.375rem 0 0.25rem;
+    font-family: $font-serif;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    color: $text-reading;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 
-  .authored-item-foot {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    margin-left: 10px;
-  }
-
-  .authored-item-date {
-    display: block;
-    font-size: 0.6875rem;
-    color: #8a8a8a;
+  .authored-item-foot .votes {
+    margin-left: -6px; // line the first icon up with the text, not the button padding
   }
 }
 
+// Draft field plus submit button (comments, improvements, annotations).
+.body-form {
+  .body-form-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+  }
+
+  .body-form-field {
+    flex: 1;
+    min-width: 0;
+    resize: vertical;
+  }
+
+  .body-form-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // In the narrow panel the field takes the whole row and the button goes under it.
+  .art-panel &:not(.body-form-multiline) .body-form-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+
+    .body-form-field {
+      flex-basis: 100%;
+    }
+  }
+
+  &.body-form-multiline .body-form-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.login-prompt {
+  margin: 0;
+}
+
+// Discussion below the article.
 .comment-sec {
-  margin-top: 5px;
-  padding: 25px 35px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 47.5rem;
+
+  .comment-sec-head {
+    @include ruled-heading;
+
+    h2 {
+      margin: 0;
+      font-size: 2rem;
+    }
+  }
+
+  .comment-count {
+    font-size: 0.875rem;
+    color: $text-muted;
+  }
+
+  > .body-form {
+    @include glass;
+
+    padding: 1rem 1.25rem;
+  }
+
+  .authored-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 8%);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
 }

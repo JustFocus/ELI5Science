@@ -1,33 +1,78 @@
+@use "variables" as *;
+@use "mixins" as *;
+
 // Server-rendered login and sign-up pages (app/views/sessions, app/views/users).
 .auth-card {
-  width: 300px;
+  @include glass(16px);
+
+  width: 26rem;
   max-width: 100%;
-  margin: 19vh auto 3rem;
-  color: #ddd;
+  margin: 12vh auto 4rem;
+  padding: 2.5rem;
+
+  @media (max-width: 575.98px) {
+    margin-top: 2rem;
+    padding: 1.75rem 1.25rem;
+  }
 
   .auth-heading {
     margin: 0;
-    font-size: 1.125rem;
-    font-weight: 500;
+    font-size: 2.25rem;
+  }
+
+  .auth-lede {
+    margin: 0.5rem 0 0;
+    color: $text-muted;
   }
 
   .auth-form {
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
+  }
 
-    .form-control {
-      padding: 0.4375rem 0.75rem;
+  .auth-field {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-text {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    color: $text-muted;
+  }
+
+  .auth-submit {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+  }
+
+  .auth-divider {
+    @include ruled-heading;
+
+    margin: 1.25rem 0;
+    font-size: 0.8125rem;
+    color: $text-muted;
+
+    &::before {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: $hairline;
     }
   }
 
-  // The guest form is its own form (a POST), pulled up beside the Log In button.
   .auth-guest {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: -2rem; // pull up beside the Log In button (a 2rem tall .btn)
+    margin: 0;
+  }
+
+  .auth-switch {
+    margin: 1.5rem 0 0;
+    font-size: 0.875rem;
+    text-align: center;
+    color: $text-muted;
   }
 
   .errors {
-    margin-top: 1rem;
-    font-size: 0.8125rem;
+    margin: 1.25rem 0 0;
+    font-size: 0.875rem;
   }
 }

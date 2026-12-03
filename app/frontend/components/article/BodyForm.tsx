@@ -54,7 +54,9 @@ export function BodyForm({
   if (!viewer.user) {
     return (
       <p className="login-prompt">
-        <a href={LOGIN_PATH}>{loginPrompt}</a>
+        <a className="btn btn-outline-light btn-sm" href={LOGIN_PATH}>
+          {loginPrompt}
+        </a>
       </p>
     );
   }
@@ -87,23 +89,25 @@ export function BodyForm({
   };
 
   return (
-    <form className="body-form" onSubmit={(event) => void handleSubmit(event)}>
-      {multiline ? (
-        <textarea {...fieldProps} rows={3} onChange={(event) => { updateDraft(event.target.value); }} />
-      ) : (
-        <input {...fieldProps} type="text" onChange={(event) => { updateDraft(event.target.value); }} />
-      )}
+    <form className={`body-form${multiline ? " body-form-multiline" : ""}`} onSubmit={(event) => void handleSubmit(event)}>
+      <div className="body-form-row">
+        {multiline ? (
+          <textarea {...fieldProps} rows={4} onChange={(event) => { updateDraft(event.target.value); }} />
+        ) : (
+          <input {...fieldProps} type="text" onChange={(event) => { updateDraft(event.target.value); }} />
+        )}
+        <div className="body-form-actions">
+          <button type="submit" className="btn btn-primary btn-sm" disabled={isPending}>
+            {submitLabel}
+          </button>
+          {children}
+        </div>
+      </div>
       {visibleError != null && (
         <p id={errorId} className="form-error" role="alert">
           {errorMessage(visibleError)}
         </p>
       )}
-      <div className="body-form-actions">
-        <button type="submit" className="btn btn-success btn-sm" disabled={isPending}>
-          {submitLabel}
-        </button>
-        {children}
-      </div>
     </form>
   );
 }

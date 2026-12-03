@@ -1,49 +1,90 @@
-// Design tokens and Bootstrap 5 variable overrides (ported from the legacy
-// Bootstrap 3 theme). Imported by _bootstrap.scss before Bootstrap itself, and
-// available to other partials via `@use "variables" as *`.
+// Design tokens and Bootstrap 5 variable overrides. Imported by _bootstrap.scss
+// before Bootstrap itself, and available to other partials via
+// `@use "variables" as *`. The look is "editorial on glass": serif headings and
+// reading text, Inter for interface text, translucent panels over the Saturn
+// backdrop, and one gold accent.
 
-// Legacy palette
-$space-black: #000;
-$panel-bg: #111;
-$panel-text: #ccc;
-$muted-text: #888;
-$subtle-text: #666;
-$panel-border: #808080;
-$navbar-bg: #222;
-$navbar-border: #080808;
-$footer-bg: #555;
-$footer-text: #111;
+// Surfaces
+$space-black: #05070c;
+$glass-bg: rgb(12 15 24 / 55%);
+$glass-bg-strong: rgb(12 15 24 / 82%);
+$glass-border: rgb(255 255 255 / 9%);
+$glass-blur: blur(22px) saturate(150%);
+$hairline: rgb(255 255 255 / 12%);
 
-// Bootstrap 5 overrides (Bootstrap 3.3.5 colors and sizing). The button colors
-// are BS3's darker hover shades, so white button text meets 4.5:1 (Bootstrap
-// picks dark text below $min-contrast-ratio). Links keep the lighter legacy
-// blue, which is what meets 4.5:1 on the black background.
-$primary: #3071a9;
-$success: #398439;
+// Text. Every color here meets 4.5:1 on $glass-bg over the darkened backdrop.
+$text-strong: #fbf7f0; // headings, warm white
+$text: #e6e9ef; // interface text
+$text-reading: #e8e4dc; // serif article and comment text
+$text-muted: #a7adb9; // metadata
+
+// Accents
+$gold: #e6b566;
+$on-gold: #1a1206;
+$link: #9ccaff;
+$link-hover: #cfe6ff;
+$like: #7fd18b;
+$danger-text: #ff9d95;
+
+// Type
+$font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+$font-serif: "Newsreader Variable", Newsreader, Georgia, "Times New Roman", serif;
+
+// Layout
+$radius: 12px;
+$radius-sm: 8px;
+$navbar-height: 64px;
+
+// Bootstrap overrides
+$primary: $gold;
 $danger: #c9302c;
-$link-color: #428bca;
-$link-hover-color: #2a6496;
+$min-contrast-ratio: 4.5;
+$color-contrast-dark: $on-gold;
+$link-color: $link;
+$link-hover-color: $link-hover;
 $link-decoration: none;
 $link-hover-decoration: underline;
 
-$font-family-sans-serif: "Helvetica Neue", Helvetica, Arial, sans-serif;
-$font-size-base: 0.8125rem; // 13px, as legacy
-$line-height-base: 1.3846; // 18px / 13px
+$font-family-sans-serif: $font-sans;
+$font-size-base: 1rem;
+$line-height-base: 1.5;
 $body-bg: $space-black;
-$body-color: $panel-text;
-
-$h1-font-size: 2.25rem;
-$h2-font-size: 1.875rem;
-$h3-font-size: 1.5rem;
+$body-color: $text;
+$headings-font-family: $font-serif;
 $headings-font-weight: 500;
-$headings-line-height: 1.1;
+$headings-line-height: 1.15;
+$headings-color: $text-strong;
 
-$grid-gutter-width: 30px;
-$container-padding-x: 15px;
-$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1170px);
+$grid-gutter-width: 1.5rem;
+$container-padding-x: 1.5rem;
+$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1200px);
 
-$border-radius: 4px;
-$border-radius-sm: 3px;
-$btn-padding-y-sm: 0.1875rem;
-$btn-padding-x-sm: 0.5rem;
-$btn-font-size-sm: 0.75rem;
+$border-radius: $radius-sm;
+$border-radius-sm: 6px;
+$border-radius-lg: $radius;
+
+$btn-border-radius: 999px;
+$btn-border-radius-sm: 999px;
+$btn-border-radius-lg: 999px;
+$btn-font-weight: 600;
+$btn-padding-y: 0.5rem;
+$btn-padding-x: 1.25rem;
+$btn-padding-y-sm: 0.3rem;
+$btn-padding-x-sm: 0.85rem;
+$btn-font-size-sm: 0.875rem;
+
+$input-bg: rgb(0 0 0 / 28%);
+$input-color: $text;
+$input-border-color: rgb(255 255 255 / 18%);
+$input-placeholder-color: #8b94a3;
+$input-focus-bg: rgb(0 0 0 / 36%);
+$input-focus-color: $text;
+$input-focus-border-color: $gold;
+$input-focus-box-shadow: 0 0 0 3px rgb(230 181 102 / 25%);
+$input-border-radius: $radius-sm;
+$input-padding-y: 0.6rem;
+$input-padding-x: 0.85rem;
+$form-label-color: $text;
+$form-label-font-weight: 500;
+$form-feedback-invalid-color: $danger-text;
+$form-invalid-border-color: $danger-text;

@@ -2,6 +2,7 @@
 // One partial per area; add new ones here.
 @use "./bootstrap";
 @use "base";
+@use "status";
 @use "layout";
 @use "auth";
 @use "home";

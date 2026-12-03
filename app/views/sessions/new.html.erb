@@ -1,19 +1,20 @@
 <div class="container">
   <section class="auth-card" aria-labelledby="auth-heading">
-    <h1 id="auth-heading" class="auth-heading">Log In</h1>
-
+    <h1 id="auth-heading" class="auth-heading">Log in</h1>
+    <p class="auth-lede">Welcome back. Pick up where you left off.</p>
     <%= form_with url: session_path, class: "auth-form" do |form| %>
-      <div class="mb-3">
-        <%= form.label :username, "Username", class: "visually-hidden" %>
-        <%= form.text_field :username, value: @username, required: true, autofocus: true, autocomplete: "username", maxlength: 30, placeholder: "Username", class: "form-control" %>
+      <div class="auth-field">
+        <%= form.label :username, "Username", class: "form-label" %>
+        <%= form.text_field :username, value: @username, required: true, autofocus: true, autocomplete: "username", maxlength: 30, class: "form-control" %>
       </div>
-      <div class="mb-3">
-        <%= form.label :password, "Password", class: "visually-hidden" %>
-        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, placeholder: "Password", class: "form-control" %>
+      <div class="auth-field">
+        <%= form.label :password, "Password", class: "form-label" %>
+        <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72, class: "form-control" %>
       </div>
-      <%= form.submit "Log In", class: "btn btn-primary" %>
+      <%= form.submit "Log in", class: "btn btn-primary auth-submit" %>
     <% end %>
-
-    <%= button_to "Log In as Guest", guest_session_path, class: "btn btn-light", form_class: "auth-guest" %>
+    <p class="auth-divider"><span>or</span></p>
+    <%= button_to "Log in as guest", guest_session_path, class: "btn btn-outline-light auth-submit", form_class: "auth-guest" %>
+    <p class="auth-switch">New here? <%= link_to "Create an account", new_user_path %></p>
   </section>
 </div>

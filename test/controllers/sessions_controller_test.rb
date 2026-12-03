@@ -8,17 +8,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "label[for=username]", "Username"
     assert_select "label[for=password]", "Password"
-    assert_select "form[action='/session'] input[type=submit][value='Log In']"
-    assert_select "form[action='/guest_session'] button", "Log In as Guest"
-    assert_select "a[href='/users/new']", "Create Account"
+    assert_select "form[action='/session'] input[type=submit][value='Log in']"
+    assert_select "form[action='/guest_session'] button", "Log in as guest"
+    assert_select "main a[href='/users/new']", "Create an account"
     assert_select "input[type=hidden][value=guestguest]", false
   end
 
   test "logged out navbar" do
     get root_path
     assert_select "main #root"
-    assert_select "nav a", "Log In / Guest"
-    assert_select "nav a", "Create Account"
+    assert_select "nav a[href='/session/new']", "Log in"
+    assert_select "nav a[href='/users/new']", "Sign up"
     assert_select "nav button", false
   end
 
@@ -29,8 +29,8 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
     assert cookies[:session_id].present?
     follow_redirect!
-    assert_select "nav a[href=?]", "/users/#{users(:ada).id}", "Welcome, ada"
-    assert_select "nav form[action='/session'] button", "Sign Out"
+    assert_select "nav a[href=?] .site-user-name", "/users/#{users(:ada).id}", "ada"
+    assert_select "nav form[action='/session'] button", "Sign out"
   end
 
   test "login is case insensitive on username" do
@@ -66,7 +66,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_not Session.exists?(session_id)
 
     get root_path
-    assert_select "nav a", "Log In / Guest"
+    assert_select "nav a[href='/session/new']", "Log in"
   end
 
   test "rate limit blocks login after 10 attempts" do
