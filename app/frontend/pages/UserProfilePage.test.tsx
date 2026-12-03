@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router";
@@ -69,12 +69,10 @@ function renderProfile(id = 7) {
   );
 }
 
-/** The Delete button in the row of the article with this title. */
-async function deleteButtonFor(title: string): Promise<HTMLElement> {
-  const row = (await screen.findByRole("link", { name: title })).parentElement;
-  if (!row) throw new Error(`No row for ${title}`);
+/** The Delete button of the article with this title (its accessible name includes the title). */
+function deleteButtonFor(title: string): Promise<HTMLElement> {
   // Delete buttons appear once the viewer is known, which can be after the list.
-  return within(row).findByRole("button", { name: "Delete" });
+  return screen.findByRole("button", { name: `Delete ${title}` });
 }
 
 describe("UserProfilePage", () => {
@@ -83,10 +81,12 @@ describe("UserProfilePage", () => {
 
     renderProfile();
 
-    expect(await screen.findByRole("heading", { name: "carl_s's Articles:" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "User Info:" })).toBeInTheDocument();
-    expect(screen.getByText("Username:").closest("li")).toHaveTextContent("Username: carl_s");
-    expect(screen.getByText("Expertise:").closest("li")).toHaveTextContent("Expertise: Astrophysicist");
+    expect(await screen.findByRole("heading", { level: 1, name: "carl_s" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Articles" })).toBeInTheDocument();
+    const header = screen.getByRole("heading", { level: 1 }).closest("header");
+    if (!header) throw new Error("name is not inside the profile header");
+    expect(header).toHaveTextContent("Astrophysicist");
+    expect(header).toHaveTextContent("2 articles");
     expect(screen.getByRole("link", { name: "Why is the sky blue?" })).toHaveAttribute("href", "/articles/3");
     expect(screen.getByRole("link", { name: "Electromagnetism" })).toHaveAttribute("href", "/articles/4");
   });
@@ -106,8 +106,8 @@ describe("UserProfilePage", () => {
       renderProfile();
 
       await screen.findByRole("link", { name: "Electromagnetism" });
-      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Create article" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Delete/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Write an article" })).not.toBeInTheDocument();
     });
   });
 
@@ -118,21 +118,21 @@ describe("UserProfilePage", () => {
       renderProfile();
 
       await screen.findByRole("link", { name: "Electromagnetism" });
-      expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Create article" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /^Delete/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Write an article" })).not.toBeInTheDocument();
     });
   });
 
   describe("logged in as the owner", () => {
-    it("shows a Create article link to the form and a Delete button in each article row", async () => {
+    it("shows a Write an article link to the form and a Delete button in each article row", async () => {
       mockApi(OWNER, { "GET /api/v1/users/7": () => Promise.resolve(jsonResponse(aProfile())) });
 
       renderProfile();
 
-      expect(await screen.findByRole("link", { name: "Create article" })).toHaveAttribute("href", "/articles/new");
+      expect(await screen.findByRole("link", { name: "Write an article" })).toHaveAttribute("href", "/articles/new");
       expect(await deleteButtonFor("Why is the sky blue?")).toBeEnabled();
       expect(await deleteButtonFor("Electromagnetism")).toBeEnabled();
-      expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: /^Delete/ })).toHaveLength(2);
     });
 
     it("does not delete when the confirmation is cancelled", async () => {
@@ -161,7 +161,7 @@ describe("UserProfilePage", () => {
 
       await waitFor(() => expect(screen.queryByRole("link", { name: "Why is the sky blue?" })).not.toBeInTheDocument());
       expect(screen.getByRole("link", { name: "Electromagnetism" })).toBeInTheDocument();
-      expect(screen.getAllByRole("button", { name: "Delete" })).toHaveLength(1);
+      expect(screen.getAllByRole("button", { name: /^Delete/ })).toHaveLength(1);
       expect(requestKeys().filter((key) => key === "DELETE /api/v1/articles/3")).toHaveLength(1);
     });
 

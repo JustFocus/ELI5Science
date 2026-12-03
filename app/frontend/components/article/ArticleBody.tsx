@@ -31,7 +31,7 @@ export function ArticleBody({ article, activeAnnotationId, onSelect, onAnnotatio
   return (
     <div
       ref={container}
-      className="well art-body"
+      className="art-body"
       role="region"
       aria-label="Article body"
       data-testid="article-body"

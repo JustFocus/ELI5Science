@@ -16,14 +16,15 @@ export function CommentSection({ article }: { article: Article }) {
   const headingId = `comments-heading-${article.id}`;
 
   return (
-    <section className="well comment-sec" aria-labelledby={headingId} data-testid="comments">
-      <h2 id={headingId} className="panel-heading-small">
-        {countLabel(article.comments.length, "Article Comment")}
-      </h2>
+    <section className="comment-sec" aria-labelledby={headingId} data-testid="comments">
+      <div className="comment-sec-head">
+        <h2 id={headingId}>Discussion</h2>
+        <span className="comment-count">{countLabel(article.comments.length, "comment")}</span>
+      </div>
       <BodyForm
         placeholder="Add a comment..."
         submitLabel="Post"
-        loginPrompt="Login to post a comment!"
+        loginPrompt="Log in to comment"
         onSubmit={(body) => create.mutateAsync({ body })}
         isPending={create.isPending}
         error={create.error}

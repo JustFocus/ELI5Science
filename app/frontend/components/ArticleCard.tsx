@@ -1,24 +1,77 @@
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { VoteButtons } from "~/components/votes/VoteButtons";
+import planet from "~/images/planet-saturn.png";
 import { countLabel } from "~/lib/countLabel";
 import type { ArticleSummary } from "~/types/api";
 
-/** Summary card used on the home page; reusable for the profile page article list. */
-export function ArticleCard({ article }: { article: ArticleSummary }) {
+interface ArticleCardProps {
+  article: ArticleSummary;
+  /** "featured": large card with the cover beside the text (the newest article on home). */
+  variant?: "featured" | "compact";
+  /** Controls placed above the card's stretched link, e.g. the owner's Delete button. */
+  actions?: ReactNode;
+}
+
+/**
+ * Summary card used on the home and profile pages. The title link stretches over
+ * the whole card, so the card is one click target with one accessible link.
+ */
+export function ArticleCard({ article, variant = "compact", actions }: ArticleCardProps) {
+  const titleId = `article-${article.id}-title`;
+
   return (
-    <article className="card article-card" aria-labelledby={`article-${article.id}-title`}>
-      <div className="card-body">
-        <h2 id={`article-${article.id}-title`} className="article-card-title text-truncate">{article.title}</h2>
+    <article className={`article-card article-card-${variant}`} aria-labelledby={titleId}>
+      {variant === "featured" && article.image_link && (
+        <CardImage src={article.image_link} className="article-card-cover" />
+      )}
+      <div className="article-card-text">
+        <p className="article-card-meta">
+          {article.user.expertise && <span className="article-card-expertise">{article.user.expertise}</span>}
+          {article.user.expertise && " · "}
+          {article.user.username}
+        </p>
+        <h3 id={titleId} className="article-card-title">
+          <Link className="article-card-link" to={`/articles/${article.id}`}>
+            {article.title}
+          </Link>
+        </h3>
         <p className="article-card-excerpt">{article.excerpt}</p>
         <div className="article-card-stats">
-          <p className="comment-count">{countLabel(article.comments_count, "Comment")}</p>
+          <span>{countLabel(article.comments_count, "comment")}</span>
           <VoteButtons votes={article.votes} noun="article" />
         </div>
-        <Link className="btn btn-primary btn-sm" to={`/articles/${article.id}`}>
-          View article <span aria-hidden="true">&raquo;</span>
-          <span className="visually-hidden">: {article.title}</span>
-        </Link>
+        {actions && <div className="article-card-actions">{actions}</div>}
       </div>
+      {variant === "compact" &&
+        (article.image_link ? (
+          <CardImage src={article.image_link} className="article-card-thumb" />
+        ) : (
+          <div className="article-card-thumb article-card-thumb-empty" aria-hidden="true">
+            <img src={planet} alt="" width={40} height={40} />
+          </div>
+        ))}
     </article>
+  );
+}
+
+/** Decorative cover image. A link that fails to load collapses to the empty placeholder. */
+function CardImage({ src, className }: { src: string; className: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className={`${className} article-card-thumb-empty`} aria-hidden="true">
+        <img src={planet} alt="" width={40} height={40} />
+      </div>
+    );
+  }
+  return (
+    <img
+      className={className}
+      src={src}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => { setFailed(true); }}
+    />
   );
 }

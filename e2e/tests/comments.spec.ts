@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test, type Page } from '@playwright/test';
 import { loginAsGuest } from '../support/auth';
-import { viewArticleControl } from '../support/home';
+import { articleCardLink } from '../support/home';
 import { routes } from '../support/routes';
 import { GUEST_USER, SEED_ARTICLE_TITLES } from '../support/seed';
 
@@ -26,7 +26,7 @@ function commentItem(page: Page, text: string) {
 // Opens an article through the home list, the way a user reaches it.
 async function openArticle(page: Page, title: string): Promise<void> {
   await page.goto(routes.home());
-  await viewArticleControl(page, title).click();
+  await articleCardLink(page, title).click();
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
 }
 
@@ -111,7 +111,7 @@ test.describe('comments', () => {
     await expect(commentItem(page, 'Great article!')).toBeVisible();
 
     // The login prompt takes the place of the whole comment form.
-    await expect(page.getByRole('link', { name: 'Login to post a comment!', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Log in to comment', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Post', exact: true })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'Add a comment...', exact: true })).toHaveCount(0);
   });

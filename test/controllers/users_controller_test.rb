@@ -4,7 +4,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   test "new renders labelled fields" do
     get new_user_path
     assert_response :success
-    assert_select "h1", "Create Account"
+    assert_select "h1", "Create an account"
     %w[Username Expertise Password].each do |label|
       assert_select "label", label
     end
@@ -17,7 +17,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to root_path
     follow_redirect!
-    assert_select "nav a", "Welcome, newbie"
+    assert_select "nav a .site-user-name", "newbie"
     assert_equal "Botanist", User.find_by!(username: "newbie").expertise
   end
 

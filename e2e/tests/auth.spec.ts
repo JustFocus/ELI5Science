@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { login, loginAsGuest, logout, signOutControl } from '../support/auth';
+import { login, loginAsGuest, logout, signOutControl, userMenuLink } from '../support/auth';
 import { routes } from '../support/routes';
 import { GUEST_USER } from '../support/seed';
 
@@ -13,7 +13,7 @@ async function signUp(page: Page, username: string, expertise: string, password:
   const posted = page.waitForResponse(
     (res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/users',
   );
-  await page.getByRole('button', { name: 'Create Account', exact: true }).click();
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await posted;
 }
 
@@ -26,7 +26,7 @@ test('sign up creates a logged-in session for a new user', async ({ page }) => {
   await signUp(page, username, 'Testing Expertise', 'secret123');
 
   await page.goto(routes.home());
-  await expect(page.getByRole('link', { name: `Welcome, ${username}`, exact: true })).toBeVisible();
+  await expect(userMenuLink(page, username)).toBeVisible();
   await expect(signOutControl(page)).toBeVisible();
 });
 
@@ -39,7 +39,7 @@ test('log in with an existing account shows the welcome link', async ({ page }) 
   await logout(page);
   await login(page, username, 'secret123');
 
-  await expect(page.getByRole('link', { name: `Welcome, ${username}`, exact: true })).toBeVisible();
+  await expect(userMenuLink(page, username)).toBeVisible();
   await expect(signOutControl(page)).toBeVisible();
 });
 
@@ -49,22 +49,22 @@ test('wrong password shows an error and leaves the visitor logged out', async ({
   await expect(page.getByText(/^Invalid username or password\.?$/)).toBeVisible();
 
   await page.goto(routes.home());
-  await expect(page.getByRole('link', { name: 'Log In / Guest', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
   await expect(signOutControl(page)).toHaveCount(0);
 });
 
-test('Log In as Guest signs in the guest user', async ({ page }) => {
+test('Log in as guest signs in the guest user', async ({ page }) => {
   await page.goto(routes.login());
-  await page.getByRole('button', { name: 'Log In as Guest', exact: true }).click();
+  await page.getByRole('button', { name: 'Log in as guest', exact: true }).click();
 
-  await expect(page.getByRole('link', { name: `Welcome, ${GUEST_USER.username}`, exact: true })).toBeVisible();
+  await expect(userMenuLink(page, GUEST_USER.username)).toBeVisible();
 });
 
 test('logged-out navbar offers login and create-account links', async ({ page }) => {
   await page.goto(routes.home());
 
-  await expect(page.getByRole('link', { name: 'Log In / Guest', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Create Account', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign up', exact: true })).toBeVisible();
   await expect(signOutControl(page)).toHaveCount(0);
 });
 
@@ -72,8 +72,8 @@ test('logging out returns to a logged-out navbar', async ({ page }) => {
   await loginAsGuest(page);
   await logout(page);
 
-  await expect(page.getByRole('link', { name: 'Log In / Guest', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Create Account', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign up', exact: true })).toBeVisible();
   await expect(signOutControl(page)).toHaveCount(0);
 });
 
@@ -83,7 +83,7 @@ test('a session cookie copied before sign-out no longer authenticates', async ({
   await loginAsGuest(page);
   const sessionCookies = await context.cookies();
   await logout(page);
-  await expect(page.getByRole('link', { name: 'Log In / Guest', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
 
   // Replay the old cookie in a separate browser context. Replaying in the same
   // context races with late Set-Cookie responses from the sign-out, which
@@ -93,8 +93,8 @@ test('a session cookie copied before sign-out no longer authenticates', async ({
   const replayed = await replay.newPage();
   await replayed.goto(routes.home());
 
-  await expect(replayed.getByRole('link', { name: 'Log In / Guest', exact: true })).toBeVisible();
-  await expect(replayed.getByRole('link', { name: `Welcome, ${GUEST_USER.username}`, exact: true })).toHaveCount(0);
+  await expect(replayed.getByRole('link', { name: 'Log in', exact: true })).toBeVisible();
+  await expect(userMenuLink(replayed, GUEST_USER.username)).toHaveCount(0);
   await replay.close();
 });
 

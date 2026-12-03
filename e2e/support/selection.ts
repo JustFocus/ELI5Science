@@ -51,7 +51,9 @@ export async function selectText(
       const range = document.createRange();
       range.setStart(s.node, s.offset);
       range.setEnd(e.node, e.offset);
-      e.node.parentElement?.scrollIntoView({ block: 'center' });
+      // Instant: the app enables smooth scrolling, and the mouseup point below
+      // is measured right away, so an animated scroll would move it.
+      e.node.parentElement?.scrollIntoView({ block: 'center', behavior: 'instant' });
       const sel = window.getSelection()!;
       sel.removeAllRanges();
       sel.addRange(range);

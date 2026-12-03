@@ -1,20 +1,18 @@
-import type { User } from "~/types/api";
+import { countLabel } from "~/lib/countLabel";
+import type { UserProfile } from "~/types/api";
 
-/** "User Info" panel on the profile page: username and expertise. */
-export function ProfileDetails({ user }: { user: User }) {
+/** Profile header: avatar initial, username, expertise and article count. */
+export function ProfileDetails({ user }: { user: UserProfile }) {
   return (
-    <section className="profile-panel profile-panel-details" aria-labelledby="profile-details-title">
-      <h1 id="profile-details-title" className="profile-panel-title">
-        User Info:
-      </h1>
-      <ul className="profile-details">
-        <li>
-          <strong>Username:</strong> {user.username}
-        </li>
-        <li>
-          <strong>Expertise:</strong> {user.expertise ?? "Not given"}
-        </li>
-      </ul>
-    </section>
+    <header className="profile-header">
+      <span className="avatar profile-avatar" aria-hidden="true">
+        {user.username.charAt(0)}
+      </span>
+      <div className="profile-header-text">
+        <p className="profile-expertise">{user.expertise ?? "No expertise given"}</p>
+        <h1 className="profile-name">{user.username}</h1>
+        <p className="profile-stats">{countLabel(user.articles.length, "article")}</p>
+      </div>
+    </header>
   );
 }

@@ -74,7 +74,7 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
         id={`${idBase}-title`}
         name="title"
         label="Title"
-        placeholder="Title"
+        placeholder="e.g. Rocket Engines"
         value={values.title}
         onChange={(event) => { updateField("title", event.target.value); }}
         error={errors.title}
@@ -85,8 +85,9 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
         id={`${idBase}-body`}
         name="body"
         label="Body"
-        placeholder="Body"
-        rows={12}
+        placeholder="A rocket engine is a type of jet engine that..."
+        hint="Plain text. Articles can't be edited after posting, so check it over first."
+        rows={14}
         value={values.body}
         onChange={(event) => { updateField("body", event.target.value); }}
         error={errors.body}
@@ -95,7 +96,8 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
       <TextField
         id={`${idBase}-image-link`}
         name="image_link"
-        label="Image link (optional)"
+        label="Image link"
+        hint="Optional. An http(s) link to the cover image."
         type="url"
         placeholder="https://example.com/image.jpg"
         value={values.imageLink}
@@ -106,17 +108,17 @@ export function ArticleForm({ signedIn, submitting, serverErrors, onSubmit }: Ar
 
       <div className="form-actions">
         {signedIn === true && (
-          <button type="submit" className="btn btn-success btn-sm" disabled={submitting}>
-            Create article
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            Publish article
           </button>
         )}
         {signedIn === false && (
           // Server-rendered login page, so a plain anchor and not a router Link.
-          <a className="form-login-prompt" href={LOGIN_PATH}>
-            Login to create an article!
+          <a className="btn btn-primary" href={LOGIN_PATH}>
+            Log in to write an article
           </a>
         )}
-        <Link className="btn btn-outline-light btn-sm" to="/">
+        <Link className="btn btn-outline-light" to="/">
           Cancel
         </Link>
       </div>

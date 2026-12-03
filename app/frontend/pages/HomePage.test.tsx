@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { anArticleSummary, jsonResponse, renderWithProviders } from "~/test/render";
 import { HomePage } from "./HomePage";
@@ -15,17 +15,19 @@ afterEach(() => {
 });
 
 describe("HomePage", () => {
-  it("shows the welcome jumbotron with a link to create an article", () => {
+  it("shows the hero with a link to write an article", () => {
     fetchMock.mockReturnValue(new Promise(() => undefined));
 
     renderWithProviders(<HomePage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Welcome to ELI5Science!" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Create article/ })).toHaveAttribute("href", "/articles/new");
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Hard science, explained like you're five." }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Write an article" })).toHaveAttribute("href", "/articles/new");
     expect(screen.getByRole("status")).toHaveTextContent("Loading articles...");
   });
 
-  it("renders a card per article with excerpt, comment count and a link to the article", async () => {
+  it("features the newest article and renders a card per article with author, excerpt, comments and a link", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({
         articles: [
@@ -37,12 +39,17 @@ describe("HomePage", () => {
 
     renderWithProviders(<HomePage />);
 
-    const card = within(await screen.findByRole("article", { name: "Rocket Engines" }));
+    const featured = await screen.findByRole("article", { name: "Rocket Engines" });
+    expect(featured).toHaveClass("article-card-featured");
+    const card = within(featured);
     expect(card.getByText("A rocket engine...")).toBeInTheDocument();
-    expect(card.getByText("3 Comments")).toBeInTheDocument();
-    expect(card.getByRole("link", { name: /View article/ })).toHaveAttribute("href", "/articles/3");
+    expect(card.getByText("3 comments")).toBeInTheDocument();
+    expect(featured).toHaveTextContent("Astrophysicist · carl_s");
+    expect(card.getByRole("link")).toHaveAttribute("href", "/articles/3");
+    expect(card.getByRole("link")).toHaveAccessibleName("Rocket Engines");
 
-    expect(screen.getByText("1 Comment")).toBeInTheDocument();
+    expect(screen.getByRole("article", { name: "JavaScript" })).toHaveClass("article-card-compact");
+    expect(screen.getByText("1 comment")).toBeInTheDocument();
     expect(fetchMock.mock.lastCall?.[0]).toBe("/api/v1/articles");
   });
 
@@ -60,6 +67,33 @@ describe("HomePage", () => {
     expect(votes).toHaveTextContent("7 likes");
     expect(votes).toHaveTextContent("1 dislike");
     expect(within(votes).queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("shows cover images, and a placeholder when a card has no image or its image fails to load", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        articles: [
+          anArticleSummary({ id: 1, title: "Featured", image_link: "https://example.com/f.jpg" }),
+          anArticleSummary({ id: 2, title: "With image", image_link: "https://example.com/a.jpg" }),
+          anArticleSummary({ id: 3, title: "Without image", image_link: null }),
+        ],
+      }),
+    );
+
+    const { container } = renderWithProviders(<HomePage />);
+
+    const featured = await screen.findByRole("article", { name: "Featured" });
+    expect(featured.querySelector("img")).toHaveAttribute("src", "https://example.com/f.jpg");
+    const withImage = screen.getByRole("article", { name: "With image" });
+    const thumb = withImage.querySelector("img.article-card-thumb");
+    if (!thumb) throw new Error("no thumbnail");
+    expect(thumb).toHaveAttribute("src", "https://example.com/a.jpg");
+    expect(screen.getByRole("article", { name: "Without image" }).querySelector(".article-card-thumb-empty")).not.toBeNull();
+
+    fireEvent.error(thumb);
+    expect(withImage.querySelector('img[src="https://example.com/a.jpg"]')).toBeNull();
+    expect(withImage.querySelector(".article-card-thumb-empty")).not.toBeNull();
+    expect(container.querySelectorAll(".article-card-thumb-empty")).toHaveLength(2);
   });
 
   it("shows an empty state when there are no articles", async () => {

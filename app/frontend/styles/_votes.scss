@@ -1,49 +1,42 @@
 @use "variables" as *;
 
 // Like/dislike breakdown (components/votes/VoteButtons.tsx). Counts are muted
-// until the viewer has voted; the chosen side takes the legacy success/danger
-// tints that stay above 4.5:1 on the panel background. Icons are Bootstrap
-// Icons used as a mask, so they follow the text color.
-
-$vote-like: #5cb85c;
-$vote-dislike: #d9534f;
+// until the viewer has voted; the chosen side takes a tint that stays above
+// 4.5:1 on the panels. Icons are Bootstrap Icons used as a mask, so they follow
+// the text color.
 
 // Rows align on the digits' baseline: .vote-count is the only baseline item
 // in each .vote, so .vote and .votes take their baseline from the text and
-// line up with neighbouring text (dates, "3 Comments").
+// line up with neighbouring text (dates, "3 comments").
 .votes {
   display: inline-flex;
   align-items: baseline;
   gap: 2px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1;
-  color: $muted-text;
+  color: $text-muted;
 }
 
 .vote {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 2.75rem;
-  padding: 4px 6px;
+  padding: 6px;
   font-variant-numeric: tabular-nums;
   color: inherit;
   border: 1px solid transparent; // same box for buttons and read-only counts, so rows line up
 }
 
 button.vote {
+  min-height: 2rem;
   background: none;
-  border-radius: $border-radius;
+  border-radius: 999px;
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    color: $panel-text;
+    color: #fff;
     background-color: rgb(255 255 255 / 8%);
-  }
-
-  &:focus-visible {
-    outline: 2px solid $link-color;
-    outline-offset: 1px;
   }
 
   &:disabled {
@@ -51,11 +44,11 @@ button.vote {
   }
 
   &.vote-like[aria-pressed="true"] {
-    color: $vote-like;
+    color: $like;
   }
 
   &.vote-dislike[aria-pressed="true"] {
-    color: $vote-dislike;
+    color: $danger-text;
   }
 }
 

@@ -1,0 +1,61 @@
+@use "variables" as *;
+
+// Translucent panel over the backdrop. Browsers without backdrop-filter get a
+// near-opaque panel instead, so text never sits on the bright parts of Saturn.
+@mixin glass($radius: $radius) {
+  background-color: $glass-bg-strong;
+  border: 1px solid $glass-border;
+  border-radius: $radius;
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: $glass-bg;
+    -webkit-backdrop-filter: $glass-blur;
+    backdrop-filter: $glass-blur;
+  }
+}
+
+// Small gold capitals above a heading ("Latest articles", the author's expertise).
+@mixin eyebrow {
+  margin: 0;
+  font-family: $font-sans;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: $gold;
+}
+
+// "Label ───────" : a heading followed by a hairline that fills the row.
+@mixin ruled-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background-color: $hairline;
+  }
+}
+
+// Plain text button (Delete, Cancel) that reads as metadata until hovered.
+@mixin text-button($hover-color: $text) {
+  padding: 0;
+  font: inherit;
+  color: $text-muted;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: $hover-color;
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
+}

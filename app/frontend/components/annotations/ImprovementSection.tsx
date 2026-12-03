@@ -5,7 +5,7 @@ import { countLabel } from "~/lib/countLabel";
 import { useCreateImprovement, useDeleteImprovement } from "~/queries";
 import type { Annotation } from "~/types/api";
 
-/** Improvements of one annotation: count heading, form (or login prompt), list. */
+/** Improvements of one annotation: count heading, list, then the form (or login prompt). */
 export function ImprovementSection({ annotation }: { annotation: Annotation }) {
   const viewer = useViewer();
   const create = useCreateImprovement(annotation.article_id, annotation.id);
@@ -14,23 +14,15 @@ export function ImprovementSection({ annotation }: { annotation: Annotation }) {
 
   return (
     <section className="improv-sec" aria-labelledby={headingId}>
-      <h3 id={headingId} className="panel-heading-small">
-        {countLabel(annotation.improvements.length, "Annotation Improvement")}
+      <h3 id={headingId} className="improv-heading">
+        {countLabel(annotation.improvements.length, "suggested improvement")}
       </h3>
-      <BodyForm
-        placeholder="Add an improvement..."
-        submitLabel="Post"
-        loginPrompt="Login to suggest an improvement!"
-        onSubmit={(body) => create.mutateAsync({ body })}
-        isPending={create.isPending}
-        error={create.error}
-      />
       {remove.error != null && (
         <p className="form-error" role="alert">
           {errorMessage(remove.error)}
         </p>
       )}
-      <ul className="authored-list">
+      <ul className="authored-list improv-list">
         {annotation.improvements.map((improvement) => (
           <AuthoredItem
             key={improvement.id}
@@ -44,6 +36,14 @@ export function ImprovementSection({ annotation }: { annotation: Annotation }) {
           />
         ))}
       </ul>
+      <BodyForm
+        placeholder="Suggest an improvement..."
+        submitLabel="Suggest"
+        loginPrompt="Log in to suggest an improvement"
+        onSubmit={(body) => create.mutateAsync({ body })}
+        isPending={create.isPending}
+        error={create.error}
+      />
     </section>
   );
 }

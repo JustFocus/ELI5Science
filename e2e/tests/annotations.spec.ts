@@ -42,7 +42,7 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
   // Wait for the POST to finish, then confirm the session on the home page.
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/users'),
-    page.getByRole('button', { name: 'Create Account', exact: true }).click(),
+    page.getByRole('button', { name: 'Create account', exact: true }).click(),
   ]);
   await page.goto(routes.home());
   await expect(signOutControl(page)).toBeVisible();
@@ -52,9 +52,9 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
 async function createOwnArticle(page: Page, username: string, expertise: string) {
   await signUp(page, username, expertise);
   await page.goto(routes.newArticle());
-  await page.getByPlaceholder('Title').fill(uniqueName('Article '));
-  await page.getByPlaceholder('Body').fill(BODY);
-  await page.getByRole('button', { name: 'Create article' }).click();
+  await page.getByLabel('Title', { exact: true }).fill(uniqueName('Article '));
+  await page.getByLabel('Body', { exact: true }).fill(BODY);
+  await page.getByRole('button', { name: 'Publish article' }).click();
   await expect(page).toHaveURL(/articles\/\d+(\?.*)?$/);
   const articleId = Number(/articles\/(\d+)(\?.*)?$/.exec(page.url())![1]);
   await expect(articleBody(page)).toContainText('Alpha beta gamma delta.');
@@ -63,8 +63,8 @@ async function createOwnArticle(page: Page, username: string, expertise: string)
 
 async function annotate(page: Page, phrase: string, body: string, occurrence = 0) {
   await selectText(articleBody(page), phrase, occurrence);
-  await expect(page.getByText('Creating annotation for:')).toBeVisible();
-  await page.getByPlaceholder('Add annotation...').fill(body);
+  await expect(page.getByText('New annotation')).toBeVisible();
+  await page.getByPlaceholder("Explain it like I'm five...").fill(body);
   await page.getByRole('button', { name: 'Create annotation' }).click();
 }
 
@@ -117,17 +117,17 @@ test.describe('seed annotations (read only)', () => {
     await expect(page.getByRole('link', { name: 'Oberth effect', exact: true })).toBeVisible();
     // Starts in plain text and ends inside the "Oberth effect" highlight.
     await selectText(articleBody(page), 'efficiency and Oberth');
-    await expect(page.getByText('Select Text to create an annotation')).toBeVisible();
-    await expect(page.getByText('Creating annotation for:')).toHaveCount(0);
+    await expect(page.getByText('Select any passage to explain it')).toBeVisible();
+    await expect(page.getByText('New annotation')).toHaveCount(0);
   });
 
   test('a logged-out user selecting text sees a login prompt, not a submit button', async ({ page }) => {
     await page.goto(routes.article(SEED_ARTICLE_ID));
     await expect(articleBody(page)).toContainText('The ideal exhaust');
     await selectText(articleBody(page), 'hydrogen, the lightest');
-    await expect(page.getByText('Creating annotation for:')).toBeVisible();
-    await expect(page.getByText('"hydrogen, the lightest"')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Login to create an annotation!' })).toBeVisible();
+    await expect(page.getByText('New annotation')).toBeVisible();
+    await expect(page.getByText('\u201chydrogen, the lightest\u201d')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Log in to explain this passage' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create annotation' })).toHaveCount(0);
   });
 
@@ -144,9 +144,9 @@ test.describe('creating and deleting annotations', () => {
     await createOwnArticle(page, username, 'Ornithologist');
 
     await selectText(articleBody(page), 'Epsilon zeta');
-    await expect(page.getByText('Creating annotation for:')).toBeVisible();
-    await expect(page.getByText('"Epsilon zeta"')).toBeVisible();
-    await page.getByPlaceholder('Add annotation...').fill('Two greek letters.');
+    await expect(page.getByText('New annotation')).toBeVisible();
+    await expect(page.getByText('\u201cEpsilon zeta\u201d')).toBeVisible();
+    await page.getByPlaceholder("Explain it like I'm five...").fill('Two greek letters.');
     await page.getByRole('button', { name: 'Create annotation' }).click();
 
     const link = page.getByRole('link', { name: 'Epsilon zeta', exact: true });
@@ -166,9 +166,9 @@ test.describe('creating and deleting annotations', () => {
     await expect(page.getByRole('link', { name: 'beta gamma', exact: true })).toBeVisible();
 
     await selectText(articleBody(page), 'gamma delta');
-    await expect(page.getByText('Creating annotation for:')).toHaveCount(0);
+    await expect(page.getByText('New annotation')).toHaveCount(0);
     await selectText(articleBody(page), 'Alpha beta gamma delta');
-    await expect(page.getByText('Creating annotation for:')).toHaveCount(0);
+    await expect(page.getByText('New annotation')).toHaveCount(0);
   });
 
   test('owner sees Delete on their annotation and deleting removes it', async ({ page }) => {
@@ -242,6 +242,6 @@ test.describe('creating and deleting annotations', () => {
 
     // " gamma" starts exactly where "Alpha beta" ends.
     await selectText(articleBody(page), ' gamma');
-    await expect(page.getByText('Creating annotation for:')).toBeVisible();
+    await expect(page.getByText('New annotation')).toBeVisible();
   });
 });

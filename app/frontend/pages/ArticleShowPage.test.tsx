@@ -129,14 +129,18 @@ afterEach(() => {
 });
 
 describe("ArticleShowPage header and body", () => {
-  it("shows the title, submitter, expertise and image, and highlights as links", async () => {
+  it("shows the title, author, expertise, annotation count and image, and highlights as links", async () => {
     serve(article({ image_link: "https://example.com/sky.jpg" }), null);
     const { container } = renderPage();
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Why is the sky blue?" })).toBeInTheDocument();
-    const submitted = screen.getByText("Submitted by:").closest("p") as HTMLElement;
-    expect(within(submitted).getByRole("link", { name: "carl_s" })).toHaveAttribute("href", `/users/${aUser.id}`);
-    expect(submitted).toHaveTextContent("Expertise: Astrophysicist");
+    const title = await screen.findByRole("heading", { level: 1, name: "Why is the sky blue?" });
+    const header = title.closest("header");
+    if (!header) throw new Error("title is not inside the article header");
+    const byline = within(header).getByText(/^By/);
+    expect(within(byline).getByRole("link", { name: "carl_s" })).toHaveAttribute("href", `/users/${aUser.id}`);
+    expect(byline).toHaveTextContent("1 annotation");
+    expect(within(byline).getByText((_, el) => el?.tagName === "TIME")).toHaveAttribute("datetime");
+    expect(within(header).getByText("Astrophysicist")).toBeInTheDocument();
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/sky.jpg");
 
     const body = screen.getByTestId("article-body");
@@ -150,7 +154,18 @@ describe("ArticleShowPage header and body", () => {
     const { container } = renderPage();
     await screen.findByRole("heading", { level: 1 });
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.queryByText("Expertise:")).toBeNull();
+    expect(screen.queryByText("Astrophysicist")).toBeNull();
+  });
+
+  it("drops the cover image when it fails to load", async () => {
+    serve(article({ image_link: "https://example.com/missing.jpg" }), null);
+    const { container } = renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    const cover = container.querySelector("img");
+    if (!cover) throw new Error("no cover image");
+    fireEvent.error(cover);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".art-cover-with-image")).toBeNull();
   });
 
   it("shows loading, then an error with a retry for a missing article", async () => {
@@ -164,7 +179,7 @@ describe("ArticleShowPage header and body", () => {
     serve(article(), null);
     renderPage();
     const panel = await screen.findByTestId("annotation-panel");
-    expect(panel).toHaveTextContent(/select text to create an annotation/i);
+    expect(panel).toHaveTextContent(/select any passage to explain it/i);
   });
 });
 
@@ -176,15 +191,15 @@ describe("annotation panel", () => {
     const panel = await screen.findByTestId("annotation-panel");
     expect(panel).toHaveTextContent("Light from the sun.");
     expect(within(panel).getByRole("link", { name: "ada" })).toHaveAttribute("href", "/users/8");
-    expect(within(panel).getByRole("heading", { name: "1 Annotation Improvement" })).toBeInTheDocument();
+    expect(within(panel).getByRole("heading", { name: "1 suggested improvement" })).toBeInTheDocument();
     const item = within(panel).getByRole("listitem");
     expect(item).toHaveTextContent("Say it simpler.");
     expect(within(item).getByRole("link", { name: "guest_user" })).toBeInTheDocument();
-    expect(await within(panel).findByRole("link", { name: "Login to suggest an improvement!" })).toHaveAttribute(
+    expect(await within(panel).findByRole("link", { name: "Log in to suggest an improvement" })).toHaveAttribute(
       "href",
       "/session/new",
     );
-    expect(within(panel).queryByRole("button", { name: "Post" })).toBeNull();
+    expect(within(panel).queryByRole("button", { name: "Suggest" })).toBeNull();
     expect(within(panel).queryByRole("button", { name: "Delete" })).toBeNull();
   });
 
@@ -218,7 +233,7 @@ describe("annotation panel", () => {
     await userEvent.click(await within(panel).findByRole("button", { name: "Delete" }));
     expect(confirmSpy).toHaveBeenCalledWith("Are you sure you want to delete your annotation?");
     await waitFor(() => { expect(screen.queryByRole("link", { name: "Sunlight" })).toBeNull(); });
-    expect(screen.getByTestId("annotation-panel")).toHaveTextContent(/select text/i);
+    expect(screen.getByTestId("annotation-panel")).toHaveTextContent(/select any passage/i);
   });
 
   it("does not delete when the confirm is cancelled", async () => {
@@ -246,10 +261,10 @@ describe("selecting text", () => {
     await screen.findByRole("textbox", { name: "Add a comment..." });
 
     selectInBody("Since they", BODY.indexOf("Since they") + 1);
-    expect(await screen.findByText("Creating annotation for:")).toBeInTheDocument();
-    expect(screen.getByText('"Since they"')).toBeInTheDocument();
+    expect(await screen.findByText("New annotation")).toBeInTheDocument();
+    expect(screen.getByText("\u201cSince they\u201d")).toBeInTheDocument();
 
-    await userEvent.type(screen.getByRole("textbox", { name: "Add annotation..." }), "Second.");
+    await userEvent.type(screen.getByRole("textbox", { name: "Explain it like I'm five..." }), "Second.");
     await userEvent.click(screen.getByRole("button", { name: "Create annotation" }));
 
     await waitFor(() => { expect(screen.getAllByRole("link", { name: "Since they" })).toHaveLength(1); });
@@ -268,8 +283,8 @@ describe("selecting text", () => {
     await screen.findByTestId("article-body");
     selectInBody("ht is light");
     expect(await screen.findByText(/overlaps an existing annotation/)).toBeInTheDocument();
-    expect(screen.queryByText("Creating annotation for:")).toBeNull();
-    expect(screen.getByTestId("annotation-panel")).toHaveTextContent(/select text to create/i);
+    expect(screen.queryByText("New annotation")).toBeNull();
+    expect(screen.getByTestId("annotation-panel")).toHaveTextContent(/select any passage/i);
   });
 
   it("allows a selection that touches an annotation", async () => {
@@ -277,7 +292,7 @@ describe("selecting text", () => {
     renderPage();
     await screen.findByTestId("article-body");
     selectInBody(" is light");
-    expect(await screen.findByText("Creating annotation for:")).toBeInTheDocument();
+    expect(await screen.findByText("New annotation")).toBeInTheDocument();
   });
 
   it("ignores collapsed selections and clicks", async () => {
@@ -286,19 +301,19 @@ describe("selecting text", () => {
     await screen.findByTestId("article-body");
     window.getSelection()?.removeAllRanges();
     fireEvent.mouseUp(screen.getByTestId("article-body"));
-    expect(screen.queryByText("Creating annotation for:")).toBeNull();
+    expect(screen.queryByText("New annotation")).toBeNull();
   });
 
   it("gives logged-out users a login prompt and no submit", async () => {
     serve(article(), null);
     renderPage();
     await screen.findByTestId("article-body");
-    await screen.findByRole("link", { name: "Login to post a comment!" });
+    await screen.findByRole("link", { name: "Log in to comment" });
     selectInBody("Since they");
-    expect(await screen.findByText("Creating annotation for:")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Login to create an annotation!" })).toHaveAttribute("href", "/session/new");
+    expect(await screen.findByText("New annotation")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in to explain this passage" })).toHaveAttribute("href", "/session/new");
     expect(screen.queryByRole("button", { name: "Create annotation" })).toBeNull();
-    expect(screen.queryByRole("textbox", { name: "Add annotation..." })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Explain it like I'm five..." })).toBeNull();
   });
 
   it("shows the server message on a 422 and keeps the draft, and Cancel closes the form", async () => {
@@ -319,13 +334,13 @@ describe("selecting text", () => {
     await screen.findByTestId("article-body");
     await screen.findByRole("textbox", { name: "Add a comment..." });
     selectInBody("Since they");
-    await userEvent.type(await screen.findByRole("textbox", { name: "Add annotation..." }), "Mine");
+    await userEvent.type(await screen.findByRole("textbox", { name: "Explain it like I'm five..." }), "Mine");
     await userEvent.click(screen.getByRole("button", { name: "Create annotation" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Selection start overlaps an existing annotation");
-    expect(screen.getByRole("textbox", { name: "Add annotation..." })).toHaveValue("Mine");
+    expect(screen.getByRole("textbox", { name: "Explain it like I'm five..." })).toHaveValue("Mine");
 
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByText("Creating annotation for:")).toBeNull();
+    expect(screen.queryByText("New annotation")).toBeNull();
   });
 
   it("drops a pending form when the route changes", async () => {
@@ -333,9 +348,9 @@ describe("selecting text", () => {
     renderPage();
     await screen.findByTestId("article-body");
     selectInBody("Since they");
-    expect(await screen.findByText("Creating annotation for:")).toBeInTheDocument();
+    expect(await screen.findByText("New annotation")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("link", { name: "Sunlight" }));
-    expect(screen.queryByText("Creating annotation for:")).toBeNull();
+    expect(screen.queryByText("New annotation")).toBeNull();
     expect(await screen.findByText("Light from the sun.")).toBeInTheDocument();
   });
 });
@@ -345,11 +360,11 @@ describe("improvements", () => {
     const created = improvement({ id: 6, body: "Fresh idea.", user: guest });
     serve(article(), guest, { "POST /api/v1/annotations/11/improvements": () => jsonResponse(created, 201) });
     renderPage("/articles/3/annotations/11");
-    const field = await screen.findByRole("textbox", { name: "Add an improvement..." });
+    const field = await screen.findByRole("textbox", { name: "Suggest an improvement..." });
     await userEvent.type(field, "Fresh idea.");
-    await userEvent.click(within(screen.getByTestId("annotation-panel")).getByRole("button", { name: "Post" }));
+    await userEvent.click(within(screen.getByTestId("annotation-panel")).getByRole("button", { name: "Suggest" }));
 
-    expect(await screen.findByText("2 Annotation Improvements")).toBeInTheDocument();
+    expect(await screen.findByText("2 suggested improvements")).toBeInTheDocument();
     expect(within(screen.getByTestId("annotation-panel")).getAllByRole("listitem")).toHaveLength(2);
     expect(field).toHaveValue("");
   });
@@ -360,7 +375,7 @@ describe("improvements", () => {
     const panel = await screen.findByTestId("annotation-panel");
     const item = within(await within(panel).findByRole("listitem"));
     await userEvent.click(await item.findByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(screen.getByText("0 Annotation Improvements")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("0 suggested improvements")).toBeInTheDocument());
   });
 
   it("shows an error when posting fails", async () => {
@@ -369,8 +384,8 @@ describe("improvements", () => {
         jsonResponse({ error: { code: "validation_failed", message: "Body can't be blank", details: {} } }, 422),
     });
     renderPage("/articles/3/annotations/11");
-    await userEvent.type(await screen.findByRole("textbox", { name: "Add an improvement..." }), "x");
-    await userEvent.click(within(screen.getByTestId("annotation-panel")).getByRole("button", { name: "Post" }));
+    await userEvent.type(await screen.findByRole("textbox", { name: "Suggest an improvement..." }), "x");
+    await userEvent.click(within(screen.getByTestId("annotation-panel")).getByRole("button", { name: "Suggest" }));
     expect(await screen.findByText("Body can't be blank")).toBeInTheDocument();
   });
 });
@@ -380,11 +395,12 @@ describe("comments", () => {
     serve(article({ comments: [comment({ user: ada }), comment({ id: 10, body: "Second" })] }), null);
     renderPage();
     const section = await screen.findByTestId("comments");
-    expect(within(section).getByRole("heading", { name: "2 Article Comments" })).toBeInTheDocument();
+    expect(within(section).getByRole("heading", { name: "Discussion" })).toBeInTheDocument();
+    expect(section).toHaveTextContent("2 comments");
     expect(within(section).getByRole("link", { name: "ada" })).toHaveAttribute("href", "/users/8");
     expect(section).toHaveTextContent("Physicist");
     expect(section.querySelector("time")).toHaveAttribute("datetime", "2026-03-02T19:10:00.000Z");
-    expect(await within(section).findByRole("link", { name: "Login to post a comment!" })).toHaveAttribute(
+    expect(await within(section).findByRole("link", { name: "Log in to comment" })).toHaveAttribute(
       "href",
       "/session/new",
     );
@@ -399,7 +415,7 @@ describe("comments", () => {
     renderPage();
     const section = await screen.findByTestId("comments");
     expect(within(section).queryByRole("textbox")).toBeNull();
-    expect(within(section).queryByRole("link", { name: "Login to post a comment!" })).toBeNull();
+    expect(within(section).queryByRole("link", { name: "Log in to comment" })).toBeNull();
   });
 
   it("treats a failed /me as logged out", async () => {
@@ -411,7 +427,7 @@ describe("comments", () => {
       ),
     );
     renderPage();
-    expect(await screen.findByRole("link", { name: "Login to post a comment!" }, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Log in to comment" }, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it("posts a comment that appears immediately, and clears the draft only after success", async () => {
@@ -421,7 +437,7 @@ describe("comments", () => {
     const field = await screen.findByRole("textbox", { name: "Add a comment..." });
     await userEvent.type(field, "New one");
     await userEvent.click(screen.getByRole("button", { name: "Post" }));
-    expect(await screen.findByText("2 Article Comments")).toBeInTheDocument();
+    expect(await screen.findByText("2 comments")).toBeInTheDocument();
     expect(screen.getByText("New one", { selector: "p" })).toBeInTheDocument();
     expect(field).toHaveValue("");
   });
@@ -499,7 +515,7 @@ describe("comments", () => {
     const button = await within(section).findByRole("button", { name: "Delete" });
     await userEvent.click(button);
     expect(confirmSpy).toHaveBeenCalledWith("Are you sure you want to delete your comment?");
-    await waitFor(() => expect(screen.getByRole("heading", { name: "1 Article Comment" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("1 comment")).toBeInTheDocument());
     expect(screen.queryByText("Great explanation!")).toBeNull();
   });
 

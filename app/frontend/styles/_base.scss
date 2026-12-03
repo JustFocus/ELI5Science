@@ -1,22 +1,18 @@
 @use "variables" as *;
+@use "mixins" as *;
 
-// Annotation highlight colors. The article page (a later step) uses only these
-// custom properties, so the highlight can be retuned in one place. Legacy was
-// dim blue on black (low contrast); these are chosen for >= 4.5:1 on #111.
+// Annotation highlight colors. The article page uses only these custom
+// properties, so the highlight can be retuned in one place. Annotated passages
+// are a gold underline on a faint gold wash; the open one gets a stronger wash.
 :root {
-  --eli-panel-bg: #{$panel-bg};
-  --eli-panel-text: #{$panel-text};
-  --eli-panel-border: #{$panel-border};
-  --eli-muted-text: #{$muted-text};
-
-  --eli-annotation-color: #cfe6ff;
-  --eli-annotation-bg: rgb(66 139 202 / 28%);
-  --eli-annotation-underline: #6cb2f5;
-  --eli-annotation-hover-bg: rgb(66 139 202 / 48%);
-  --eli-annotation-active-color: #fff;
-  --eli-annotation-active-bg: rgb(240 173 78 / 38%);
-  --eli-annotation-active-underline: #f0ad4e;
-  --eli-focus-ring: #8fc4ff;
+  --eli-annotation-color: inherit;
+  --eli-annotation-bg: rgb(230 181 102 / 7%);
+  --eli-annotation-underline: rgb(230 181 102 / 75%);
+  --eli-annotation-hover-bg: rgb(230 181 102 / 18%);
+  --eli-annotation-active-color: #fffaf0;
+  --eli-annotation-active-bg: rgb(230 181 102 / 28%);
+  --eli-annotation-active-underline: #{$gold};
+  --eli-focus-ring: #{$gold};
 }
 
 html {
@@ -32,16 +28,29 @@ body {
   margin: 0;
   background-color: transparent;
   isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-// Saturn backdrop on a fixed layer behind the page. A fixed `background-attachment`
-// on body left a white band below short pages in the legacy app.
+// Saturn backdrop on a fixed layer behind the page, under a scrim that keeps
+// the left (where text starts) and the lower viewport dark enough for text.
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: $space-black url("../images/crescentsaturn_cassini_big.jpg") no-repeat center center / cover;
+  background:
+    linear-gradient(90deg, rgb(5 7 12 / 60%) 0%, rgb(5 7 12 / 15%) 55%, rgb(5 7 12 / 0%) 100%),
+    linear-gradient(180deg, rgb(5 7 12 / 0%) 0%, rgb(5 7 12 / 25%) 55%, rgb(5 7 12 / 70%) 100%),
+    $space-black url("../images/crescentsaturn_cassini_big.jpg") no-repeat 70% center / cover;
+}
+
+// Article pages put long serif text straight on the backdrop, so they get a
+// heavier scrim than the hero and the glass-panel pages.
+body:has(.art-page)::before {
+  background:
+    linear-gradient(rgb(5 7 12 / 72%), rgb(5 7 12 / 72%)),
+    $space-black url("../images/crescentsaturn_cassini_big.jpg") no-repeat 70% center / cover;
 }
 
 .site-main {
@@ -49,9 +58,36 @@ body::before {
   width: 100%;
 }
 
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  color: #fff;
+  background-color: rgb(230 181 102 / 45%);
+}
+
 :focus-visible {
   outline: 2px solid var(--eli-focus-ring);
   outline-offset: 2px;
+}
+
+// One avatar style everywhere: the user's initial in a gold ring.
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+  color: $gold;
+  border: 1px solid $gold;
+  border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -62,4 +98,13 @@ body::before {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+// Quiet inline actions (Delete) that read as metadata until hovered.
+.text-button {
+  @include text-button;
+}
+
+.text-button-danger {
+  @include text-button($danger-text);
 }

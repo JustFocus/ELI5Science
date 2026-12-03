@@ -1,4 +1,5 @@
 import { Byline } from "~/components/article/AuthoredItem";
+import { RelativeTime } from "~/components/RelativeTime";
 import { errorMessage } from "~/components/article/BodyForm";
 import { useViewer } from "~/hooks/useViewer";
 import { useDeleteAnnotation } from "~/queries";
@@ -11,7 +12,7 @@ interface AnnotationDetailProps {
   onDeleted: () => void;
 }
 
-/** A selected annotation: its text, author, owner-only Delete, and its improvements. */
+/** A selected annotation: its text, author, date, owner-only Delete, and its improvements. */
 export function AnnotationDetail({ annotation, onDeleted }: AnnotationDetailProps) {
   const viewer = useViewer();
   const remove = useDeleteAnnotation(annotation.article_id);
@@ -19,21 +20,27 @@ export function AnnotationDetail({ annotation, onDeleted }: AnnotationDetailProp
 
   return (
     <div className="annotation-detail">
+      <p className="panel-eyebrow">Explained simply</p>
       <p className="annotation-text">{annotation.body}</p>
       <p className="annotation-by">
-        By: <Byline user={annotation.user} />
+        By <Byline user={annotation.user} />
+        {" · "}
+        <RelativeTime iso={annotation.created_at} />
         {isOwner && (
-          <button
-            type="button"
-            className="btn btn-danger btn-sm"
-            disabled={remove.isPending}
-            onClick={() => {
-              if (!window.confirm("Are you sure you want to delete your annotation?")) return;
-              remove.mutate(annotation.id, { onSuccess: onDeleted });
-            }}
-          >
-            Delete
-          </button>
+          <>
+            {" · "}
+            <button
+              type="button"
+              className="text-button text-button-danger"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (!window.confirm("Are you sure you want to delete your annotation?")) return;
+                remove.mutate(annotation.id, { onSuccess: onDeleted });
+              }}
+            >
+              Delete
+            </button>
+          </>
         )}
       </p>
       {remove.error != null && (

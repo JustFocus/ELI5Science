@@ -1,3 +1,9 @@
 // Stylesheet entrypoint, loaded by the Rails layout for every page
 // (server-rendered auth pages and the SPA). Source lives in app/frontend/styles/.
 @use "../styles";
+
+// Self-hosted variable fonts (Fontsource), bundled by Vite. Plain CSS imports,
+// which Sass hoists to the top of the output.
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";

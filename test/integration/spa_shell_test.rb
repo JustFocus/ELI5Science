@@ -30,7 +30,7 @@ class SpaShellTest < ActionDispatch::IntegrationTest
     sign_in_as users(:ada)
     get "/"
     assert_response :success
-    assert_select "nav a[href='/users/#{users(:ada).id}']", "Welcome, ada"
+    assert_select "nav a[href='/users/#{users(:ada).id}'] .site-user-name", "ada"
     assert_no_match "Physicist", response.body
   end
 
@@ -48,20 +48,20 @@ class SpaShellTest < ActionDispatch::IntegrationTest
 
   test "shell keeps the server-rendered navbar and footer" do
     get "/"
-    assert_select "nav[aria-label=Main] a[href='/session/new']", "Log In / Guest"
-    assert_select "nav[aria-label=Main] a[href='/users/new']", "Create Account"
+    assert_select "nav[aria-label=Main] a[href='/session/new']", "Log in"
+    assert_select "nav[aria-label=Main] a[href='/users/new']", "Sign up"
     assert_select "footer", /Colin McMahon/
   end
 
   test "server-rendered pages are not shadowed by the shell" do
     get "/users/new"
     assert_response :success
-    assert_select "h1", "Create Account"
+    assert_select "h1", "Create an account"
     assert_select "#root", false
 
     get "/session/new"
     assert_response :success
-    assert_select "h1", "Log In"
+    assert_select "h1", "Log in"
     assert_select "#root", false
   end
 
