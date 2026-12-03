@@ -1,15 +1,15 @@
 ELI5Science agent guide
 =====================
 
-ELI5Science is a RapGenius-style site for making hard science articles understandable. Users post articles, select passages of article text to attach "explain like I'm five" annotations, suggest improvements on annotations, and comment on articles. Built in 2016 as ELI5ience (App Academy capstone; the legacy app and its e2e baselines keep that name), redeployed at https://eli5science.app with Kamal (`docs/deploy.md`). See `docs/upgrade-plan.md` for the plan and current phase, and `docs/test-plan.md` for what must be tested at each layer. Update this file as phases land.
+ELI5Science is a RapGenius-style site for making hard science articles understandable. Users post articles, select passages of article text to attach "explain like I'm five" annotations, suggest improvements on annotations, and comment on articles. Built in 2016 as ELI5ience (App Academy capstone), rebuilt in 2026 and deployed at https://eli5science.app with Kamal (`docs/deploy.md`); every merge to `master` deploys after CI passes. New features land one PR at a time, each with its API contract (`docs/api.md`) and request, Vitest and e2e tests; `docs/test-plan.md` says what must be tested at each layer.
 
 Domain
 ------
 
-Authoritative schema: `db/schema.rb`. Older design docs in `docs/` (schema, API, components, phases) are historical and may be stale.
+Authoritative schema: `db/schema.rb`.
 
 *   **User** - username, expertise (free-text credential like "Astrophysicist"), bcrypt password. Owns everything below.
-*   **Article** - title, plain-text body (stored with `\n` line endings), optional http(s) image link. Immutable once posted (no edit endpoint).
+*   **Article** - title, plain-text body (stored with `\n` line endings), optional image link (http(s) URL, or a site path like the seed covers in `public/seed-images/`). Immutable once posted (no edit endpoint).
 *   **Annotation** - belongs to an article; anchors to the body by `selection_start` + `selection_length` in UTF-16 code units. Must be in bounds and must not overlap other annotations (touching is allowed). Create via `Annotation.create_serialized!`, which locks the article row.
 *   **Improvement** - short suggestion attached to an annotation.
 *   **Comment** - attached to an article.
@@ -46,12 +46,13 @@ Architecture
     *   `styles/` - Sass: `_variables.scss` (legacy palette + Bootstrap overrides), `_bootstrap.scss` (only the Bootstrap modules and utilities in use; add what you need), one partial per area (`_layout`, `_auth`, `_home`, ...) forwarded in `index.scss`. Annotation highlight colors are CSS custom properties (`--eli-annotation-*`) in `_base.scss`. Images go in `images/` (referenced from SCSS, or from ERB with `vite_image_tag`).
     *   Tests are colocated (`*.test.ts(x)`), use Vitest + React Testing Library, mock `fetch` with `vi.stubGlobal`, and use `test/render.tsx` (`renderWithProviders`, `jsonResponse`, fixtures that follow `docs/api.md`).
 *   Conventions: function components and hooks, strict TypeScript (no `any`), real `<a>`/`<Link>` for navigation and `<button>` only for actions, semantic headings, `role="status"`/`role="alert"` for loading and errors. Run `npm run lint && npm run typecheck && npm run test:coverage` before committing: it runs every test and fails unless `lib/` has 100% line, branch and function coverage (config in `vitest.config.ts`). The Vite dev server runs inside `docker compose up` (`bin/dev`). Rails tests build the frontend once on demand (`test_helper.rb`), so `node_modules` must exist (the compose entrypoint installs it).
-*   Playwright acceptance suite in `e2e/` (own package.json); it needs a seeded DB and a running app.
+*   Playwright acceptance suite in `e2e/` (own package.json); it needs a freshly seeded DB and a running app (`e2e/README.md`). It is not in CI, so run it before merging UI or flow changes.
+*   The 2016 app is kept only at the `legacy-baseline` tag, for history. Old secrets were committed in early history; they are dead and were removed from the tree, not from history. Never add secrets to the repo; use ENV.
 
-Legacy app
-----------
+Roadmap
+-------
 
-The 2016 app (React 0.14 + Flux, hash URLs, no server-side auth) lives only at the `legacy-baseline` tag. It is the reference for the legacy e2e baselines and runs from the `../eli5ience-legacy` worktree (`docker/legacy/README.md` on that tag). Do not port its code or style. Old secrets were committed in early history; they are dead and were removed from the tree, not from history. Never add secrets to the repo; use Rails credentials or ENV.
+*   Likes and dislikes are done. Next: hide or sort by votes to filter low-quality content.
 
 Development environment
 -----------------------

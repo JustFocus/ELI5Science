@@ -3,14 +3,11 @@ import { routes } from './routes';
 
 // Auth helpers. Locators follow the accessible names used by the login form
 // (app/views/shared/_user_form.html.erb): labelled text inputs and submit
-// buttons. See signOutControl for the Sign Out link/button difference.
+// buttons.
 
-// Sign Out is a link in the legacy navbar and a button (form POST) in the
-// rebuilt app; match either so specs work against both.
+// Sign Out is a button (form POST to /session) in the navbar.
 export function signOutControl(page: Page): Locator {
-  return page
-    .getByRole('link', { name: 'Sign Out', exact: true })
-    .or(page.getByRole('button', { name: 'Sign Out', exact: true }));
+  return page.getByRole('button', { name: 'Sign Out', exact: true });
 }
 
 export async function loginAsGuest(page: Page): Promise<void> {

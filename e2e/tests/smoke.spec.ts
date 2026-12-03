@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { APP_NAME } from '../support/legacy';
+import { APP_NAME } from '../support/app';
 import { routes } from '../support/routes';
 
 test('home page loads @smoke', async ({ page }) => {

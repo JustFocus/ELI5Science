@@ -1,7 +1,6 @@
 # Production: one GCP e2-micro (1 GB RAM, free tier) running the app, Postgres
-# and kamal-proxy. Sizing, budget and recovery are in docs/upgrade-plan.md
-# (Phase 4). Deploys run from GitHub Actions (.github/workflows/deploy.yml);
-# server setup is in docs/deploy.md.
+# and kamal-proxy. Sizing, budget, recovery and server setup are in
+# docs/deploy.md. Deploys run from GitHub Actions (.github/workflows/deploy.yml).
 service: eli5science
 
 image: justfocus/eli5science

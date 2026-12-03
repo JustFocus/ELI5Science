@@ -46,10 +46,17 @@ class ArticleTest < ActiveSupport::TestCase
       assert build(image_link: url).valid?, "#{url} should be valid"
     end
     [ "javascript:alert(1)", "data:text/html,hi", "ftp://example.com/a.png", "//example.com/a.png",
-      "example.com/a.png", "http://", "https:///path", "http://exa mple.com", "not a url" ].each do |url|
+      "example.com/a.png", "http://", "https:///path", "http://exa mple.com", "not a url",
+      "/\\example.com/a.png", "/a b.png" ].each do |url|
       article = build(image_link: url)
       assert_not article.valid?, "#{url} should be invalid"
       assert article.errors.key?(:image_link)
+    end
+  end
+
+  test "image_link may be a path on this site" do
+    [ "/seed-images/rocket-engines.jpg", "/a.png?v=2" ].each do |path|
+      assert build(image_link: path).valid?, "#{path} should be valid"
     end
   end
 

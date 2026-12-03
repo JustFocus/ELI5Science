@@ -87,9 +87,6 @@ test('owner sees a Delete button per own article and deleting one removes it fro
   await createArticle(page, keep);
   await createArticle(page, doomed);
 
-  // Go through a non-app page first so the home page is a fresh document. A
-  // hash-only goto from the article page would keep the old app state.
-  await page.goto(routes.signup());
   await page.goto(routes.home());
   await page.getByRole('link', { name: `Welcome, ${username}`, exact: true }).click();
 
@@ -110,8 +107,8 @@ test('owner sees a Delete button per own article and deleting one removes it fro
   await doomedRow.getByRole('button', { name: 'Delete', exact: true }).click();
   await deleted;
 
-  // The legacy profile does not drop a deleted article from its list in place,
-  // so the removal is checked after a reload, which reads the server state.
+  // The row disappears in place; a reload then confirms the server state.
+  await expect(page.getByRole('link', { name: doomed, exact: true })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('link', { name: keep, exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: doomed, exact: true })).toHaveCount(0);

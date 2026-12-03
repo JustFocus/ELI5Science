@@ -1,17 +1,17 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest, signOutControl } from '../support/auth';
-import { IS_LEGACY, improvementsHeading, isApiPath, legacyRetry } from '../support/legacy';
+import { improvementsHeading, isApiPath } from '../support/app';
 import { routes } from '../support/routes';
 import { selectText } from '../support/selection';
 
 const BODY = 'Alpha beta gamma delta. Epsilon zeta eta theta. Iota kappa lambda.';
 
 function articleBody(page: Page): Locator {
-  return page.locator('.art-body, [data-testid="article-body"]');
+  return page.getByTestId('article-body');
 }
 
 function annotationPanel(page: Page): Locator {
-  return page.locator('#annotation, [data-testid="annotation-panel"]');
+  return page.getByTestId('annotation-panel');
 }
 
 function uniqueName(prefix: string): string {
@@ -23,8 +23,7 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
   await page.getByLabel('Username', { exact: true }).fill(username);
   await page.getByLabel('Expertise', { exact: true }).fill(expertise);
   await page.getByLabel('Password', { exact: true }).fill('password123');
-  // Legacy redirects back to the signup page (no navbar there), so wait for
-  // the POST to finish and then confirm the session on the home page.
+  // Wait for the POST to finish, then confirm the session on the home page.
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/users'),
     page.getByRole('button', { name: 'Create Account', exact: true }).click(),
@@ -55,27 +54,15 @@ async function createOpenAnnotation(page: Page, username: string): Promise<numbe
   return articleId;
 }
 
-/**
- * Click the highlighted passage and wait for its annotation to show. Legacy can
- * render an empty panel when the click lands before the router/store settle
- * ("By: undefined"), so retry the click (reloading on later attempts) until
- * the body appears.
- */
+/** Click the highlighted passage and wait for its annotation to show. */
 async function openAnnotation(page: Page, passage = 'Alpha beta', bodyText = 'First two letters.') {
-  await legacyRetry(async (attempt) => {
-    // A legacy render exception ("Cannot read properties of undefined") can
-    // leave React in a broken state until the page is reloaded.
-    if (attempt > 0) await page.reload();
-    await page.getByRole('link', { name: passage, exact: true }).click();
-    await expect(annotationPanel(page)).toContainText(bodyText, IS_LEGACY ? { timeout: 2000 } : {});
-  });
+  await page.getByRole('link', { name: passage, exact: true }).click();
+  await expect(annotationPanel(page)).toContainText(bodyText);
 }
 
 /**
- * Legacy refetches articles concurrently with each improvement write (and
- * ignores the broken create response), so the live list can be stale. Wait for
- * the write to finish, then reload and reopen the annotation for a
- * deterministic view of the persisted state.
+ * Wait for the write to finish, then reload and reopen the annotation, so
+ * assertions check the persisted state rather than the client cache.
  */
 async function settle(page: Page, write: () => Promise<void>, method: 'DELETE') {
   await Promise.all([
@@ -88,34 +75,14 @@ async function settle(page: Page, write: () => Promise<void>, method: 'DELETE') 
   await openAnnotation(page);
 }
 
-/**
- * Legacy ImprovementForm clears its text whenever its props update (for
- * example when a background refetch lands), and the input is `required`, so a
- * click after such a reset sends nothing. Retry fill+click until the POST is
- * actually sent, then settle.
- */
+/** Post an improvement, then reload and reopen the annotation (see settle). */
 async function postImprovement(page: Page, text: string) {
   const panel = annotationPanel(page);
-  const response = page.waitForResponse(
-    (r) => r.request().method() === 'POST' && isApiPath(r.url(), 'improvements'),
-  );
-  await legacyRetry(async (attempt) => {
-    if (attempt > 0) {
-      await page.reload();
-      await openAnnotation(page);
-    }
-    // Let the burst of session/article refetches that follow opening an
-    // annotation finish; any of them would clear the typed text.
-    await page.waitForLoadState('networkidle');
-    await panel.getByPlaceholder('Add an improvement...').fill(text);
-    await Promise.all([
-      page.waitForRequest((r) => r.method() === 'POST' && isApiPath(r.url(), 'improvements'), {
-        timeout: 2000,
-      }),
-      panel.getByRole('button', { name: 'Post' }).click(),
-    ]);
-  });
-  await response;
+  await panel.getByPlaceholder('Add an improvement...').fill(text);
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === 'POST' && isApiPath(r.url(), 'improvements')),
+    panel.getByRole('button', { name: 'Post' }).click(),
+  ]);
   await page.reload();
   await openAnnotation(page);
 }

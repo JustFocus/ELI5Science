@@ -6,8 +6,8 @@ export interface SeedUser {
   expertise: string;
 }
 
-// Only the guest has a known password. The rebuilt app seeds the persona
-// accounts with random passwords (their legacy passwords are public in git
+// Only the guest has a known password. db/seeds.rb gives the persona
+// accounts random passwords (their 2016 passwords are public in git
 // history), so specs never log in as a persona; sign up a fresh user instead.
 export const GUEST_USER: SeedUser & { password: string } = {
   username: 'guest_user',

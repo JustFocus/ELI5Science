@@ -18,7 +18,7 @@ class Article < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: TITLE_MAX }
   validates :body, presence: true, length: { maximum: BODY_MAX }
-  validates :image_link, http_url: { maximum: IMAGE_LINK_MAX }
+  validates :image_link, http_url: { maximum: IMAGE_LINK_MAX, allow_path: true }
 
   # Length in UTF-16 code units, the unit of JS String#length and annotation offsets.
   def body_utf16_length

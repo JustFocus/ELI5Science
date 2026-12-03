@@ -29,6 +29,15 @@ export function isHttpUrl(text: string): boolean {
   }
 }
 
+/**
+ * A path on this site ("/seed-images/a.png"), as the server also accepts. Not
+ * "//host" or "/\host", which browsers resolve to another host, and no
+ * whitespace, which the server cannot parse.
+ */
+export function isSitePath(text: string): boolean {
+  return /^\/(?![/\\])[^\s\\]*$/.test(text);
+}
+
 /** Returns a message per invalid field; an empty object means the values can be submitted. */
 export function validateArticle(values: ArticleFormValues): FieldMessages {
   const errors: FieldMessages = {};
@@ -48,7 +57,7 @@ export function validateArticle(values: ArticleFormValues): FieldMessages {
   }
 
   const imageLink = values.imageLink.trim();
-  if (imageLink !== "" && (!isHttpUrl(imageLink) || codepointLength(imageLink) > IMAGE_LINK_MAX)) {
+  if (imageLink !== "" && (!(isHttpUrl(imageLink) || isSitePath(imageLink)) || codepointLength(imageLink) > IMAGE_LINK_MAX)) {
     errors.image_link = "Image link must be an http or https URL.";
   }
 

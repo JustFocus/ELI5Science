@@ -1,5 +1,4 @@
 # Development environment. See README.md for commands.
-# The legacy stack (docker/legacy) runs on host port 3001, so both can run at once.
 # Override host ports with APP_PORT (Rails, default 3000) and VITE_PORT (Vite, default 3036).
 name: eli5science
 services:
