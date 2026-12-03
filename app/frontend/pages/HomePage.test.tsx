@@ -20,7 +20,7 @@ describe("HomePage", () => {
 
     renderWithProviders(<HomePage />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Welcome to ELI5ience!" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Welcome to ELI5Science!" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Create article/ })).toHaveAttribute("href", "/articles/new");
     expect(screen.getByRole("status")).toHaveTextContent("Loading articles...");
   });

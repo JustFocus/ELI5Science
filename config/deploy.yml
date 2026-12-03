@@ -2,9 +2,9 @@
 # and kamal-proxy. Sizing, budget and recovery are in docs/upgrade-plan.md
 # (Phase 4). Deploys run from GitHub Actions (.github/workflows/deploy.yml);
 # server setup is in docs/deploy.md.
-service: eli5ience
+service: eli5science
 
-image: justfocus/eli5ience
+image: justfocus/eli5science
 
 servers:
   web:
@@ -34,9 +34,9 @@ registry:
 env:
   secret:
     - SECRET_KEY_BASE
-    - ELI5IENCE_DATABASE_PASSWORD
+    - ELI5SCIENCE_DATABASE_PASSWORD
   clear:
-    DB_HOST: eli5ience-db
+    DB_HOST: eli5science-db
     # A single Puma process (no WEB_CONCURRENCY, so no cluster master) with 3
     # threads. The app enqueues no jobs, so Solid Queue is not run: its
     # supervisor would fork four more processes on a 1 GB box. Add
@@ -70,8 +70,8 @@ accessories:
     # Reachable only from the kamal Docker network, never from the internet.
     env:
       clear:
-        POSTGRES_USER: eli5ience
-        POSTGRES_DB: eli5ience_production
+        POSTGRES_USER: eli5science
+        POSTGRES_DB: eli5science_production
       secret:
         - POSTGRES_PASSWORD
     # Tuned for the 1 GB box: Puma (3) + Solid Queue across four databases

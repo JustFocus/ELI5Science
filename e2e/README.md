@@ -1,4 +1,4 @@
-# ELI5ience E2E acceptance suite
+# ELI5Science E2E acceptance suite
 
 Playwright + TypeScript black-box tests of user-visible behavior. The same specs
 target the legacy app now and the rebuilt app later. See `docs/test-plan.md`

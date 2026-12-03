@@ -2,8 +2,8 @@
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t eli5ience .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name eli5ience eli5ience
+# docker build -t eli5science .
+# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name eli5science eli5science
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 

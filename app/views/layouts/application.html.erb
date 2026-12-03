@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "ELI5ience" %></title>
+    <title><%= content_for(:title) || "ELI5Science" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="ELI5ience">
+    <meta name="application-name" content="ELI5Science">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -28,7 +28,7 @@
       <nav class="navbar navbar-dark site-navbar" aria-label="Main">
         <div class="container">
           <%= link_to root_path, class: "navbar-brand" do %>
-            <%= vite_image_tag "images/planet-saturn.png", alt: "ELI5ience", width: 50, height: 50 %>
+            <%= vite_image_tag "images/planet-saturn.png", alt: "ELI5Science", width: 50, height: 50 %>
           <% end %>
           <ul class="navbar-nav site-nav-links">
             <% if authenticated? %>

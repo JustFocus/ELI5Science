@@ -1,8 +1,8 @@
-# ELI5ience
+# ELI5Science
 
 **Live: https://eli5science.app** (use "Log In as Guest" to try it without an account)
 
-ELI5ience makes hard science articles understandable, in the style of RapGenius: select a passage of an article and attach an "explain like I'm five" annotation to it. Other readers can suggest improvements to annotations and comment on articles.
+ELI5Science makes hard science articles understandable, in the style of RapGenius: select a passage of an article and attach an "explain like I'm five" annotation to it. Other readers can suggest improvements to annotations and comment on articles.
 
 ![Home page](./docs/screenshots/home.png)
 
@@ -15,7 +15,7 @@ ELI5ience makes hard science articles understandable, in the style of RapGenius:
 - **Comments** on articles and **improvements** on annotations. Only the author can delete their own content, checked server-side.
 - **Accounts:** sign up with a username and a free-text expertise ("Astrophysicist"); profile pages list a user's articles; owners create and delete articles.
 
-Built in 2016 as an App Academy capstone (Rails 4, React 0.14 + Flux, Heroku), then rebuilt in 2026: Rails 8.1 JSON API, React 19 + TypeScript SPA built with Vite, Postgres 18, and a Playwright acceptance suite that also ran against the 2016 app. Deployed with Kamal to a single small VM (`docs/deploy.md`). The rebuild plan is `docs/upgrade-plan.md`; the 2016 code is at the `legacy-baseline` tag.
+Built in 2016 as an App Academy capstone named ELI5ience (Rails 4, React 0.14 + Flux, Heroku), then rebuilt in 2026: Rails 8.1 JSON API, React 19 + TypeScript SPA built with Vite, Postgres 18, and a Playwright acceptance suite that also ran against the 2016 app. Deployed with Kamal to a single small VM (`docs/deploy.md`). The rebuild plan is `docs/upgrade-plan.md`; the 2016 code is at the `legacy-baseline` tag.
 
 ## Development
 

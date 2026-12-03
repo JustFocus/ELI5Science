@@ -11,7 +11,7 @@ export function HomePage() {
     <>
       <section className="jumbotron">
         <div className="container">
-          <h1 className="jumbotron-title">Welcome to ELI5ience!</h1>
+          <h1 className="jumbotron-title">Welcome to ELI5Science!</h1>
           <p className="jumbotron-subtitle">
             Annotate science-based articles with &quot;ELI5&quot; (Explain Like I&apos;m 5) breakdowns.
           </p>

@@ -6,13 +6,13 @@ Production deploy
 How deploys happen
 ------------------
 
-`.github/workflows/deploy.yml` runs `bin/kamal setup` (a deploy that also boots any missing accessory) after CI passes on a push to `master`: it builds the image on the runner, pushes it to `ghcr.io/justfocus/eli5ience`, and the server only pulls it. Run the workflow by hand (Actions > Deploy > Run workflow) to redeploy.
+`.github/workflows/deploy.yml` runs `bin/kamal setup` (a deploy that also boots any missing accessory) after CI passes on a push to `master`: it builds the image on the runner, pushes it to `ghcr.io/justfocus/eli5science`, and the server only pulls it. Run the workflow by hand (Actions > Deploy > Run workflow) to redeploy.
 
 On every boot the container runs `db:prepare db:seed` (`bin/docker-entrypoint`). The seeds are idempotent, so the demo content always exists.
 
 GitHub Actions secrets (repo settings):
 
-*   `SSH_PRIVATE_KEY` - private half of the `eli5ience-deploy` key; the public half is in the VM's SSH keys metadata for user `deploy`.
+*   `SSH_PRIVATE_KEY` - private half of the `eli5science-deploy` key; the public half is in the VM's SSH keys metadata for user `deploy`.
 *   `SECRET_KEY_BASE` - `openssl rand -hex 64`. Changing it logs everyone out.
 *   `POSTGRES_PASSWORD` - set once when the db accessory first boots; changing it later needs `ALTER USER` in Postgres too.
 
@@ -21,7 +21,7 @@ The registry password is the workflow's own `GITHUB_TOKEN`. There is no `config/
 New server
 ----------
 
-1.  GCP: e2-micro in `us-central1` (same region as the static IP), Debian, **standard persistent disk** 30 GB or less, "Allow HTTP" and "Allow HTTPS" traffic. Add the deploy public key under SSH Keys as `deploy:ssh-ed25519 ... eli5ience-deploy` (GCP creates the user with sudo).
+1.  GCP: e2-micro in `us-central1` (same region as the static IP), Debian, **standard persistent disk** 30 GB or less, "Allow HTTP" and "Allow HTTPS" traffic. On the VM edit page, add the deploy public key under SSH Keys with `deploy` as its comment (`ssh-ed25519 AAAA... deploy`): the console takes the username from the comment, and creates the user with sudo.
 2.  DNS (Cloudflare): A records `@` and `www` to the IP, "DNS only" (grey cloud) so kamal-proxy can get its Let's Encrypt certificates. `.app` is HSTS-preloaded, so browsers load nothing until HTTPS works.
 3.  Docker and swap (as `deploy`):
 
@@ -40,13 +40,13 @@ Operating it
 Kamal needs Ruby, so run it through compose with the deploy key and the secrets in your environment, for example:
 
 ```sh
-docker compose run --rm -v ~/.ssh/eli5ience_deploy:/home/rails/.ssh/id_ed25519:ro \
+docker compose run --rm -v ~/.ssh/eli5science_deploy:/home/rails/.ssh/id_ed25519:ro \
   -e KAMAL_REGISTRY_PASSWORD -e SECRET_KEY_BASE -e POSTGRES_PASSWORD app bin/kamal logs
 ```
 
 Aliases in `config/deploy.yml`: `logs`, `console`, `shell`, `dbc`. For a quick look, plain SSH also works (`ssh deploy@34.41.85.118`, then `docker ps`, `docker logs kamal-proxy`, or `docker exec <web container> ./bin/rails runner ...`).
 
-The owner keeps a copy of the production secrets outside the repo (`~/.config/eli5ience/production.env`, readable only by them); GitHub secrets cannot be read back.
+The owner keeps a copy of the production secrets outside the repo (`~/.config/eli5science/production.env`, readable only by them); GitHub secrets cannot be read back.
 
 A container takes about 65 s to become healthy on the e2-micro (`deploy_timeout` in `config/deploy.yml` explains why), and a full deploy about 2.5 minutes.
 
@@ -72,4 +72,4 @@ end
 
 Afterwards the counts should match a fresh seed (4 users, 6 articles, 23 annotations, 22 improvements, 14 comments).
 
-There are no backups by design. To start over: `bin/kamal accessory remove db`, delete `/home/deploy/eli5ience-db/data` on the server (the db accessory's `data` directory), then `bin/kamal accessory boot db` and redeploy; the seeds restore the demo content.
+There are no backups by design. To start over: `bin/kamal accessory remove db`, delete `/home/deploy/eli5science-db/data` on the server (the db accessory's `data` directory), then `bin/kamal accessory boot db` and redeploy; the seeds restore the demo content.
