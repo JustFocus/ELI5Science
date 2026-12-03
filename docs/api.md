@@ -1,4 +1,4 @@
-ELI5ience API v1
+ELI5Science API v1
 ================
 
 Contract for `/api/v1`. The Rails 8 backend (Phase 2) and the React frontend (Phase 3) are built and tested against this document in parallel. Request tests assert these shapes; the frontend API client and its mocks use the same shapes. If code and this file disagree, fix one of them in the same PR.

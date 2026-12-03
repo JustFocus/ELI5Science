@@ -2,6 +2,9 @@ import { expect } from '@playwright/test';
 
 export const IS_LEGACY = (process.env.APP_ENV ?? 'legacy') === 'legacy';
 
+/** The 2016 app was named ELI5ience; the rebuilt app is ELI5Science. */
+export const APP_NAME = IS_LEGACY ? 'ELI5ience' : 'ELI5Science';
+
 /**
  * Matches the improvements heading for `count`, so "1 Annotation Improvement"
  * does not also match "1 Annotation Improvements" or "11 Annotation ...".

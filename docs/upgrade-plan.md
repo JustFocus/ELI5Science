@@ -1,7 +1,7 @@
-ELI5ience modernization plan
+ELI5Science modernization plan
 ============================
 
-Goal: a secure, tested, modern ELI5ience redeployed to production, ready for new features.
+Goal: a secure, tested, modern ELI5Science redeployed to production, ready for new features.
 
 Decisions made:
 
@@ -183,7 +183,7 @@ Phase 4 - Production deploy with Kamal
     *   A 1-2 GB swap file on the host.
 *   Images are built in CI and only pulled by the server, so no build happens on the 1 GB box.
 *   **No backups.** The site's data has no value. Recovery means redeploying with a fresh database volume and running `db:seed` to restore the baseline content. `db:seed` must stay idempotent and runs on every deploy.
-*   Container registry: GHCR (`ghcr.io/justfocus/eli5ience`). The domain is `eli5science.app` (Cloudflare Registrar and DNS; the 2016 `eli5ience.com` lapsed). `www` redirects to the apex.
+*   Container registry: GHCR (`ghcr.io/justfocus/eli5science`). The domain is `eli5science.app` (Cloudflare Registrar and DNS; the 2016 `eli5ience.com` lapsed). `www` redirects to the apex.
 *   `config/deploy.yml`:
     *   Web role behind kamal-proxy with Let's Encrypt.
     *   Postgres 18 accessory with a persistent volume.

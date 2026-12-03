@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest } from '../support/auth';
+import { APP_NAME } from '../support/legacy';
 import { routes } from '../support/routes';
 import { SEED_ARTICLE_TITLES, SEED_USERS } from '../support/seed';
 
@@ -85,7 +86,7 @@ async function dragSelectPhrase(page: Page, phrase: string): Promise<void> {
 
 test('home page, logged out', async ({ page }) => {
   await page.goto(routes.home());
-  await expect(page.getByRole('heading', { name: 'Welcome to ELI5ience!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: `Welcome to ${APP_NAME}!` })).toBeVisible();
   await expect(page.getByRole('heading', { name: SEED_ARTICLE_TITLES[0], exact: true })).toBeVisible();
   await freezeAndSettle(page);
   await expect(page).toHaveScreenshot('home-logged-out.png', { fullPage: true });

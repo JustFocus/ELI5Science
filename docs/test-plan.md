@@ -1,4 +1,4 @@
-ELI5ience test plan
+ELI5Science test plan
 ===================
 
 The project currently has zero real tests: `test/` is generator stubs whose empty fixtures cannot even load. This plan defines what we test, at which layer, and when each layer is written relative to the phases in `docs/upgrade-plan.md`.

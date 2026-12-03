@@ -1,7 +1,7 @@
-ELI5ience agent guide
+ELI5Science agent guide
 =====================
 
-ELI5ience is a RapGenius-style site for making hard science articles understandable. Users post articles, select passages of article text to attach "explain like I'm five" annotations, suggest improvements on annotations, and comment on articles. Built in 2016 (App Academy capstone), redeployed at https://eli5science.app with Kamal (`docs/deploy.md`). See `docs/upgrade-plan.md` for the plan and current phase, and `docs/test-plan.md` for what must be tested at each layer. Update this file as phases land.
+ELI5Science is a RapGenius-style site for making hard science articles understandable. Users post articles, select passages of article text to attach "explain like I'm five" annotations, suggest improvements on annotations, and comment on articles. Built in 2016 as ELI5ience (App Academy capstone; the legacy app and its e2e baselines keep that name), redeployed at https://eli5science.app with Kamal (`docs/deploy.md`). See `docs/upgrade-plan.md` for the plan and current phase, and `docs/test-plan.md` for what must be tested at each layer. Update this file as phases land.
 
 Domain
 ------
