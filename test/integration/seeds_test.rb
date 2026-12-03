@@ -9,20 +9,23 @@ class SeedsTest < ActiveSupport::TestCase
     User.destroy_all
     2.times { seed }
 
-    assert_equal %w[CSPro EngineerGuy TheRocketeer guest_user].sort, User.pluck(:username).sort
+    assert_equal %w[AstroAmara BioChemBea CSPro ClimateCal EngineerGuy GeoGabe MarineMaya NeuroNadia QuarkQuinn TheRocketeer guest_user].sort,
+      User.pluck(:username).sort
     assert User.guest.authenticate("guestguest")
     assert_not User.find_by!(username: "EngineerGuy").authenticate("engiguy"), "persona accounts must not keep their public legacy passwords"
 
-    assert_equal 6, Article.count
-    assert_equal 23, Annotation.count
-    assert_equal 22, Improvement.count
-    assert_equal 14, Comment.count
+    assert_equal 18, Article.count
+    assert_equal 59, Annotation.count
+    assert_equal 35, Improvement.count
+    assert_equal 59, Comment.count
+    assert_equal 114, ArticleVote.count
+    assert_equal 113, CommentVote.count
   end
 
   test "re-seeding changes no records" do
     User.destroy_all
     seed
-    snapshot = [ User, Article, Annotation, Improvement, Comment ].to_h { |m| [ m, m.order(:id).pluck(:id, :updated_at) ] }
+    snapshot = [ User, Article, Annotation, Improvement, Comment, ArticleVote, CommentVote ].to_h { |m| [ m, m.order(:id).pluck(:id, :updated_at) ] }
     seed
     assert_equal snapshot, snapshot.to_h { |m, _| [ m, m.order(:id).pluck(:id, :updated_at) ] }
   end
@@ -31,13 +34,30 @@ class SeedsTest < ActiveSupport::TestCase
     User.destroy_all
     seed
 
-    assert_equal 6, Article.joins(:user).count
-    [ Article, Annotation, Improvement, Comment ].each do |model|
+    assert_equal 18, Article.joins(:user).count
+    [ Article, Annotation, Improvement, Comment, ArticleVote, CommentVote ].each do |model|
       model.find_each { |record| assert record.valid?, "#{model} #{record.id}: #{record.errors.full_messages.to_sentence}" }
     end
     assert_equal 4, Article.find_by!(title: "Rocket Engines").annotations.count
     assert_equal "Oberth effect", utf16_slice(Article.find_by!(title: "Rocket Engines"), 994, 13)
     assert_equal "IEEE", utf16_slice(Article.find_by!(title: "Electrical Engineering"), 1303, 4)
+
+    higgs = Article.find_by!(title: "The Higgs Boson")
+    assert_equal [ "the Higgs field, which fills all of space", "about one percent of the total", "125 GeV" ],
+      higgs.annotations.map { |a| utf16_slice(higgs, a.selection_start, a.selection_length) }
+  end
+
+  test "votes come from personas, never the guest, and newer articles are backdated below the 2016 ones" do
+    User.destroy_all
+    seed
+
+    assert_not ArticleVote.exists?(user: User.guest)
+    assert_not CommentVote.exists?(user: User.guest)
+    assert_equal [ 0, 5 ], %w[like dislike].map { |choice| Comment.find_by!(body: "First.").votes.where(choice:).count }
+
+    newest = Article.order(created_at: :desc, id: :desc).limit(7).pluck(:title)
+    assert_equal "Black Holes", newest.last
+    [ Annotation, Improvement, Comment ].each { |model| assert model.where("created_at > ?", Time.current).none? }
   end
 
   private
