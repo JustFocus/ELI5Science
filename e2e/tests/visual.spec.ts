@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest } from '../support/auth';
-import { APP_NAME } from '../support/legacy';
+import { APP_NAME } from '../support/app';
 import { routes } from '../support/routes';
 import { SEED_ARTICLE_TITLES, SEED_USERS } from '../support/seed';
 
@@ -23,9 +23,8 @@ const FREEZE_MOTION_CSS = `
 `;
 
 // Comment and improvement timestamps depend on when the DB was seeded and on
-// the browser timezone, so they are masked wherever they appear: `.comment-date`
-// in legacy, `<time>` elements in the modern app.
-const DATE_MASK = (page: Page): Locator[] => [page.locator('.comment-date, time')];
+// the browser timezone, so every `<time>` element is masked.
+const DATE_MASK = (page: Page): Locator[] => [page.locator('time')];
 
 async function freezeAndSettle(page: Page): Promise<void> {
   await page.addStyleTag({ content: FREEZE_MOTION_CSS });

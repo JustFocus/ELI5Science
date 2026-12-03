@@ -1,12 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login, loginAsGuest, logout, signOutControl } from '../support/auth';
-import { IS_LEGACY } from '../support/legacy';
 import { routes } from '../support/routes';
 import { GUEST_USER } from '../support/seed';
 
-// Fills and submits the server-rendered sign-up form (users/new). The page
-// stays on the form after success in legacy, so callers assert logged-in state
-// on the home page afterwards.
+// Fills and submits the server-rendered sign-up form (users/new). Callers
+// assert the resulting state themselves.
 async function signUp(page: Page, username: string, expertise: string, password: string): Promise<void> {
   await page.goto(routes.signup());
   await page.getByLabel('Username', { exact: true }).fill(username);
@@ -79,10 +77,9 @@ test('logging out returns to a logged-out navbar', async ({ page }) => {
   await expect(signOutControl(page)).toHaveCount(0);
 });
 
-// Regression test for the legacy defect where sign-out never rotated the
-// server-side session, so a cookie copied before sign-out kept authenticating.
+// Sign-out ends the server-side session, so a cookie copied before sign-out
+// no longer authenticates.
 test('a session cookie copied before sign-out no longer authenticates', async ({ page, context, browser }) => {
-  test.fail(IS_LEGACY, 'legacy defect: sign-out never rotates the session token');
   await loginAsGuest(page);
   const sessionCookies = await context.cookies();
   await logout(page);
@@ -101,11 +98,9 @@ test('a session cookie copied before sign-out no longer authenticates', async ({
   await replay.close();
 });
 
-// Regression test for the legacy defect where usernames were not unique.
 test('sign up with an existing username is rejected', async ({ page }) => {
-  test.fail(IS_LEGACY, 'legacy defect: usernames are not unique');
   // Create the first account here rather than reusing a seed name, so a
-  // legacy run that accepts the duplicate does not leave an extra guest_user row.
+  // regression that accepts the duplicate does not leave an extra guest_user row.
   const username = uniqueUsername();
   await signUp(page, username, 'First Expertise', 'secret123');
   await signUp(page, username, 'Duplicate Expertise', 'secret456');

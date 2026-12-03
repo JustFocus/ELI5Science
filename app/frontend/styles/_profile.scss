@@ -1,7 +1,7 @@
 @use "variables" as *;
 
-// User profile page (UserProfilePage). Legacy look: a narrow centered column of
-// two dark panels, see e2e/__screenshots__/legacy/visual.spec.ts/profile.png.
+// User profile page (UserProfilePage): a narrow centered column of two dark
+// panels, see e2e/__screenshots__/visual.spec.ts/profile.png.
 .profile-page {
   max-width: 440px;
   margin: 50px auto 3rem;

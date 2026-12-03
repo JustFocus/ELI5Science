@@ -1,7 +1,7 @@
 ELI5Science API v1
 ================
 
-Contract for `/api/v1`. The Rails 8 backend (Phase 2) and the React frontend (Phase 3) are built and tested against this document in parallel. Request tests assert these shapes; the frontend API client and its mocks use the same shapes. If code and this file disagree, fix one of them in the same PR.
+Contract for `/api/v1`. The Rails backend and the React frontend are both built and tested against this document. Request tests assert these shapes; the frontend API client and its mocks use the same shapes. If code and this file disagree, fix one of them in the same PR.
 
 Conventions
 -----------
@@ -100,7 +100,7 @@ Auth: none. Always 200.
 { "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" } }
 ```
 
-Logged out: `{ "user": null }`. Replaces legacy `GET /api/session`. The frontend uses this for "is logged in" and ownership checks (`article.user.id === me.id`).
+Logged out: `{ "user": null }`. The frontend uses this for "is logged in" and ownership checks (`article.user.id === me.id`).
 
 ### GET /api/v1/users/:id
 
@@ -193,7 +193,7 @@ Auth: required. Request:
 { "title": "Why is the sky blue?", "body": "Sunlight looks white...", "image_link": "https://example.com/sky.jpg" }
 ```
 
-`title` and `body` required. `image_link` optional, must be an `http` or `https` URL (parseable, with a host, at most 2048 chars) or `null`/omitted; empty string is treated as `null`. Any other scheme (`javascript:`, `data:`, `ftp:`) gives 422 with `details.image_link`.
+`title` and `body` required. `image_link` optional, at most 2048 chars, and either an `http` or `https` URL (parseable, with a host) or a path on this site (starting with `/` but not `//`, as the seed images under `/seed-images/` use), or `null`/omitted; empty string is treated as `null`. Any other scheme (`javascript:`, `data:`, `ftp:`) or a protocol-relative `//host` gives 422 with `details.image_link`.
 
 Response 201: the full article shape from `GET /articles/:id` with `"annotations": []`, `"comments": []` and no votes.
 
@@ -226,7 +226,7 @@ All three required. `selection_start` and `selection_length` must be JSON intege
     2.  `len >= 1`, else `details.selection_length: ["must be greater than or equal to 1"]`.
     3.  `end <= body_length`, else `details.selection_length: ["extends past the end of the article"]`.
     4.  No overlap: for every existing annotation `a` on the article, ranges must satisfy `end <= a.start` or `a.end <= start`, else `details.selection_start: ["overlaps an existing annotation"]`.
-*   **Touching ranges are allowed** (`end == a.start` or `a.end == start`). Legacy rejected them. This is the correct interval semantics for half-open ranges and lets users annotate adjacent phrases; the frontend highlights segments independently, so no rendering issue arises.
+*   **Touching ranges are allowed** (`end == a.start` or `a.end == start`). This is the correct interval semantics for half-open ranges and lets users annotate adjacent phrases; the frontend highlights segments independently, so no rendering issue arises.
 *   Overlap check races: the backend must serialize annotation creation per article (lock the article row, `with_lock`, around check-and-insert) so two concurrent requests cannot both pass.
 *   The server does not store or compare the selected text, only offsets.
 
@@ -334,26 +334,6 @@ Frontend client notes
 *   TanStack Query keys: `["me"]`, `["articles"]`, `["articles", id]`, `["users", id]`. After a mutation, update or invalidate `["articles", id]` (and `["articles"]` for article create/delete, `comments_count` and article votes, `["users", id]` for article create/delete and article votes). Vote responses carry the new votes object, so the article or comment is patched in place. No refetch-everything.
 *   The fetch wrapper sends `credentials: "same-origin"`, `Accept: application/json`, and on non-GET `X-CSRF-Token`. It throws a typed `ApiError` carrying `status`, `code`, `message`, `details` parsed from the error shape; 204 resolves to `undefined`.
 *   On 401 the UI sends the user to the server-rendered login page.
-
-Changes from legacy API
------------------------
-
-| Legacy | v1 |
-|---|---|
-| `/api/...` unversioned | `/api/v1/...` |
-| `GET /api/session` returns array-ish user or null | `GET /api/v1/me` returns `{"user": ... \| null}` |
-| `GET /api/articles` returned every article with nested comments, annotations, improvements | Summaries only (excerpt, comments_count), newest 100; full data via `GET /articles/:id` |
-| Mixed `author_id` / `user_id`, flattened `username`, `expertise` on each object | Uniform embedded `user: {id, username, expertise}` |
-| `background_link`, `locked`, `updated_at` exposed | Dropped |
-| Create: `{annotation: {...}}` wrapper, `author_id`/`user_id` client-supplied | Flat body, user taken from the session; client cannot set ownership |
-| Annotation create returned all annotations of the article; delete returned the record | POST returns the created annotation; DELETE returns 204 |
-| Comment/improvement `created_at` was the user's `created_at` (bug) | The record's own `created_at` |
-| Annotation offsets by `indexOf` on selected text, any units | Explicit `selection_start`/`selection_length` in UTF-16 code units, validated (bounds, overlap) |
-| Touching annotations rejected | Touching allowed |
-| Article `PATCH`, `index`/`show`/`update` for other resources, unrouted actions | Removed; articles immutable, no PATCH anywhere |
-| No auth or ownership checks; failures were 500s or silent | 401, 404 (not owned), 422, 403 (CSRF) with one error shape |
-| `image_link` unvalidated (`javascript:` XSS) | http(s) only |
-| Mutations returned arbitrary shapes (`render json: ...`, error arrays) | Created resource in the nested shape, or standard error |
 
 Shared test vectors
 -------------------

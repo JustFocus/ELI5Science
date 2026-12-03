@@ -2,7 +2,7 @@
   "name": "eli5science-e2e",
   "version": "1.0.0",
   "private": true,
-  "description": "Playwright acceptance suite for ELI5Science (legacy and rebuilt app)",
+  "description": "Playwright acceptance suite for ELI5Science",
   "scripts": {
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",

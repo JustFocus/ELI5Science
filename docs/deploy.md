@@ -1,7 +1,17 @@
 Production deploy
 =================
 
-`https://eli5science.app` runs on one GCP e2-micro VM (free tier, 1 GB RAM, static IP `34.41.85.118`) with [Kamal](https://kamal-deploy.org): the app container, a Postgres 18 accessory and kamal-proxy (Let's Encrypt TLS). Config: `config/deploy.yml`, `.kamal/secrets`. Sizing decisions are in `docs/upgrade-plan.md` (Phase 4).
+`https://eli5science.app` runs on one GCP e2-micro VM (free tier, 1 GB RAM, static IP `34.41.85.118`) with [Kamal](https://kamal-deploy.org): the app container, a Postgres 18 accessory and kamal-proxy (Let's Encrypt TLS). Config: `config/deploy.yml`, `.kamal/secrets`.
+
+Sizing and budget
+-----------------
+
+This is a toy site with almost no traffic, so it runs on the smallest free box:
+
+*   GCP e2-micro free tier: the VM must be in `us-west1`, `us-central1` or `us-east1`, with a **standard persistent disk** (the console defaults to balanced, which is not free) of 30 GB or less. Free egress is 1 GB/month. Fallback if GCP stops working out: AWS Lightsail 1 GB (~$7/mo).
+*   Memory budget about 400-600 MB: one Puma process in single mode (no `WEB_CONCURRENCY`, 3 threads, about 95 MB), Postgres tuned small (the db accessory's `cmd`), kamal-proxy, and a 2 GB swap file. Solid Queue is off (it would fork four more processes, about +130 MB); set `SOLID_QUEUE_IN_PUMA` when a feature needs jobs.
+*   Images are built in CI, so no build runs on the 1 GB box.
+*   No backups: the data has no value, and recovery is a fresh database volume plus `db:seed` (see the end of this file). `db:seed` must stay idempotent because it runs on every boot.
 
 How deploys happen
 ------------------
@@ -57,7 +67,7 @@ The whole Playwright suite runs against production when the database is a fresh 
 
 ```sh
 date -u +%FT%TZ   # note the start time
-docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e -e APP_ENV=modern \
+docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e \
   -e BASE_URL=https://eli5science.app mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test
 ```
 
@@ -70,6 +80,6 @@ ActiveRecord::Base.transaction do
 end
 ```
 
-Afterwards the counts should match a fresh seed (4 users, 6 articles, 23 annotations, 22 improvements, 14 comments).
+Afterwards the counts should match a fresh seed (11 users, 18 articles, 59 annotations, 35 improvements, 59 comments, 114 article votes, 113 comment votes; `test/integration/seeds_test.rb` has the current numbers).
 
 There are no backups by design. To start over: `bin/kamal accessory remove db`, delete `/home/deploy/eli5science-db/data` on the server (the db accessory's `data` directory), then `bin/kamal accessory boot db` and redeploy; the seeds restore the demo content.

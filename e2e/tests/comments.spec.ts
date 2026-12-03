@@ -23,17 +23,11 @@ function commentItem(page: Page, text: string) {
   return page.getByRole('listitem').filter({ hasText: text });
 }
 
-// Opens an article through the home list, the way a user reaches it. Opening
-// /#/articles/:id directly on a fresh load renders the article without its
-// comments in the legacy app, so specs never rely on that route.
+// Opens an article through the home list, the way a user reaches it.
 async function openArticle(page: Page, title: string): Promise<void> {
   await page.goto(routes.home());
   await viewArticleControl(page, title).click();
   await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
-  // The article view refetches its data a few times as it mounts, and the legacy
-  // comment form clears whatever the user has typed each time the view re-renders.
-  // Let those requests settle before a test types into the form.
-  await page.waitForLoadState('networkidle');
 }
 
 async function postComment(page: Page, text: string): Promise<void> {
@@ -116,9 +110,9 @@ test.describe('comments', () => {
     // Wait for the comments to load before checking for the absence of the form.
     await expect(commentItem(page, 'Great article!')).toBeVisible();
 
-    // The login prompt takes the place of the Post button. The legacy form still
-    // draws the text input for guests, so the submit control is what is checked.
+    // The login prompt takes the place of the whole comment form.
     await expect(page.getByRole('link', { name: 'Login to post a comment!', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Post', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('textbox', { name: 'Add a comment...', exact: true })).toHaveCount(0);
   });
 });

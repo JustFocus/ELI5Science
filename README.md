@@ -15,7 +15,7 @@ ELI5Science makes hard science articles understandable, in the style of RapGeniu
 - **Comments** on articles and **improvements** on annotations. Only the author can delete their own content, checked server-side.
 - **Accounts:** sign up with a username and a free-text expertise ("Astrophysicist"); profile pages list a user's articles; owners create and delete articles.
 
-Built in 2016 as an App Academy capstone named ELI5ience (Rails 4, React 0.14 + Flux, Heroku), then rebuilt in 2026: Rails 8.1 JSON API, React 19 + TypeScript SPA built with Vite, Postgres 18, and a Playwright acceptance suite that also ran against the 2016 app. Deployed with Kamal to a single small VM (`docs/deploy.md`). The rebuild plan is `docs/upgrade-plan.md`; the 2016 code is at the `legacy-baseline` tag.
+Built in 2016 as an App Academy capstone named ELI5ience (Rails 4, React 0.14 + Flux, Heroku), then rebuilt in 2026: Rails 8.1 JSON API, React 19 + TypeScript SPA built with Vite, Postgres 18, and a Playwright acceptance suite that was first written against the 2016 app and gated the rebuild. Deployed with Kamal to a single small VM (`docs/deploy.md`). The 2016 code and design docs are at the `legacy-baseline` tag.
 
 ## Development
 
@@ -35,7 +35,6 @@ docker compose down                           # stop (keeps the database, gem an
 - Stack: Ruby 4.0, Rails 8.1, Postgres 18, Node 24 (see `.node-version`). Gems and `node_modules` live in named volumes, so the first run is slower. The compose entrypoint reinstalls npm packages when `package-lock.json` changes.
 - `docker compose up` also runs the Vite dev server (`bin/dev` starts both). Edits under `app/frontend/` hot reload in the browser. Host ports are `APP_PORT` (Rails, default 3000) and `VITE_PORT` (Vite, default 3036), e.g. `APP_PORT=3041 VITE_PORT=3042 docker compose -p mine up`.
 - There is no Rails credentials file or `config/master.key`. Production secrets come from ENV; deploys are described in `docs/deploy.md`.
-- The legacy app (for the e2e baseline) runs separately on port 3001; see `docker/legacy/README.md` on the `legacy-baseline` tag.
 
 ### Frontend
 
@@ -52,7 +51,3 @@ npm run test:coverage  # same, plus the 100% coverage gate on app/frontend/lib/ 
 ```
 
 The e2e suite is separate: see `e2e/README.md`.
-
-## Original design docs
-
-The 2016 design docs are in [`docs/ogdocs.md`](./docs/ogdocs.md). They are historical; `docs/api.md` and `db/schema.rb` are current.

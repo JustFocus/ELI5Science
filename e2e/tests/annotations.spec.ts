@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest, signOutControl } from '../support/auth';
-import { IS_LEGACY, improvementsHeading, legacyRetry } from '../support/legacy';
+import { improvementsHeading } from '../support/app';
 import { routes } from '../support/routes';
 import { selectText } from '../support/selection';
 
@@ -17,27 +17,17 @@ const OBERTH_BODY =
   'A maneuver in which a rocket falls into a gravitational well, and then accelerates when its fall reaches maximum speed.';
 
 function articleBody(page: Page): Locator {
-  return page.locator('.art-body, [data-testid="article-body"]');
+  return page.getByTestId('article-body');
 }
 
 function annotationPanel(page: Page): Locator {
-  return page.locator('#annotation, [data-testid="annotation-panel"]');
+  return page.getByTestId('annotation-panel');
 }
 
-/**
- * Click a highlighted passage and wait for its annotation to show. Legacy can
- * render an empty panel when the click lands before the router/store settle
- * ("By: undefined"), so retry the click (reloading on later attempts) until
- * the body appears.
- */
+/** Click a highlighted passage and wait for its annotation to show. */
 async function openAnnotation(page: Page, passage: string, bodyText: string | RegExp) {
-  await legacyRetry(async (attempt) => {
-    // A legacy render exception ("Cannot read properties of undefined") can
-    // leave React in a broken state until the page is reloaded.
-    if (attempt > 0) await page.reload();
-    await page.getByRole('link', { name: passage, exact: true }).click();
-    await expect(annotationPanel(page)).toContainText(bodyText, IS_LEGACY ? { timeout: 2000 } : {});
-  });
+  await page.getByRole('link', { name: passage, exact: true }).click();
+  await expect(annotationPanel(page)).toContainText(bodyText);
 }
 
 function uniqueName(prefix: string): string {
@@ -49,8 +39,7 @@ async function signUp(page: Page, username: string, expertise: string): Promise<
   await page.getByLabel('Username', { exact: true }).fill(username);
   await page.getByLabel('Expertise', { exact: true }).fill(expertise);
   await page.getByLabel('Password', { exact: true }).fill('password123');
-  // Legacy redirects back to the signup page (no navbar there), so wait for
-  // the POST to finish and then confirm the session on the home page.
+  // Wait for the POST to finish, then confirm the session on the home page.
   await Promise.all([
     page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/users'),
     page.getByRole('button', { name: 'Create Account', exact: true }).click(),
@@ -142,10 +131,7 @@ test.describe('seed annotations (read only)', () => {
     await expect(page.getByRole('button', { name: 'Create annotation' })).toHaveCount(0);
   });
 
-  // Known legacy defect (docs/api.md legacy-vs-v1 table, AGENTS.md flow 2):
-  // deep links to an annotation URL do not open the annotation.
   test('deep link to an annotation URL shows the annotation', async ({ page }) => {
-    test.fail(IS_LEGACY, 'legacy defect: deep links do not open the annotation');
     await page.goto(routes.annotation(SEED_ARTICLE_ID, 1));
     await expect(articleBody(page)).toContainText('A rocket engine is a type of jet engine');
     await expect(annotationPanel(page)).toContainText(OBERTH_BODY);
@@ -229,10 +215,9 @@ test.describe('creating and deleting annotations', () => {
     }
   });
 
-  // Known legacy defect (AGENTS.md "New annotations use body.indexOf(selection)"):
-  // selecting the second occurrence of a repeated phrase anchors to the first.
+  // Offsets come from the DOM Range, so a repeated phrase anchors to the
+  // occurrence the user selected, not the first one.
   test('annotating the second occurrence of a repeated phrase anchors to it', async ({ page }) => {
-    test.fail(IS_LEGACY, 'legacy defect: offsets come from indexOf (first occurrence)');
     await createOwnArticle(page, uniqueName('ann'), 'Ornithologist');
     await annotate(page, 'Since they', 'Second one only.', 1);
     const link = page.getByRole('link', { name: 'Since they', exact: true });
@@ -249,10 +234,8 @@ test.describe('creating and deleting annotations', () => {
     expect(textBefore).toBe(secondIndex);
   });
 
-  // Known legacy defect (docs/api.md "Touching ranges are allowed"): legacy
-  // rejects an annotation that exactly touches an existing one.
+  // docs/api.md "Touching ranges are allowed".
   test('an annotation touching an existing one is allowed', async ({ page }) => {
-    test.fail(IS_LEGACY, 'legacy defect: touching ranges are rejected');
     await createOwnArticle(page, uniqueName('ann'), 'Ornithologist');
     await annotate(page, 'Alpha beta', 'First.');
     await expect(page.getByRole('link', { name: 'Alpha beta', exact: true })).toBeVisible();

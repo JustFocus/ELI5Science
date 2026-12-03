@@ -60,6 +60,23 @@ class SeedsTest < ActiveSupport::TestCase
     [ Annotation, Improvement, Comment ].each { |model| assert model.where("created_at > ?", Time.current).none? }
   end
 
+  test "cover images are served from public/seed-images, and re-seeding repoints moved ones" do
+    User.destroy_all
+    seed
+
+    links = Article.where.not(image_link: nil).pluck(:image_link)
+    assert_not_empty links
+    links.each do |link|
+      assert_match %r{\A/seed-images/[a-z0-9-]+\.(jpg|png)\z}, link
+      assert Rails.public_path.join(link.delete_prefix("/")).file?, "#{link} is missing from public/"
+    end
+
+    rocket = Article.find_by!(title: "Rocket Engines")
+    rocket.update!(image_link: "https://res.cloudinary.com/eli5ience/image/upload/old.jpg")
+    seed
+    assert_equal "/seed-images/rocket-engines.jpg", rocket.reload.image_link
+  end
+
   private
 
   def utf16_slice(article, start, length)

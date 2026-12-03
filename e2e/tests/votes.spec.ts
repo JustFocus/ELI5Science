@@ -1,16 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { loginAsGuest } from '../support/auth';
-import { IS_LEGACY } from '../support/legacy';
 import { routes } from '../support/routes';
 import { SEED_ARTICLE_TITLES } from '../support/seed';
 
-// Likes and dislikes on articles and comments, new in the rebuilt app.
+// Likes and dislikes on articles and comments.
 // Seed article 1 ("Rocket Engines") and its "Thanks" comment belong to the
 // guest; article 3 ("Electrical Engineering") belongs to EngineerGuy, and the
 // "Great article!" comment on article 1 too. Each test clears the votes it
 // casts, and asserts counts relative to what it found, so reruns and other
 // specs do not matter.
-test.skip(IS_LEGACY, 'The 2016 app has no votes');
 
 const OTHERS_ARTICLE = 3;
 
