@@ -1,4 +1,6 @@
 class Comment < ApplicationRecord
+  include Votable
+
   BODY_MAX = 2000
 
   belongs_to :article, counter_cache: true

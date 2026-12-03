@@ -29,6 +29,7 @@ Specs, one file per flow:
 | `annotations.spec.ts` | Highlighted passages render at correct text; click opens annotation; select text -> form -> create; overlap with existing annotation rejected; logged-out user cannot create; owner can delete, non-owner sees no delete |
 | `improvements.spec.ts` | Add and delete own improvement on an annotation; count updates |
 | `comments.spec.ts` | Add and delete own comment; logged-out prompt |
+| `votes.spec.ts` | Like, switch to dislike, clear a vote on an article (persists, shows on the home card); vote on others' comments; no voting on own article or comment; logged-out read-only counts. Rebuilt app only (skipped on legacy) |
 | `profile.spec.ts` | Profile shows username, expertise and only that user's articles |
 | `visual.spec.ts` | Screenshot comparison of key pages and states (home, article, annotation open, annotation form, profile, login) |
 

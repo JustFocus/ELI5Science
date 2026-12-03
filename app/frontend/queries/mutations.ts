@@ -7,6 +7,7 @@ import type {
   CreateCommentInput,
   CreateImprovementInput,
   Id,
+  VoteValue,
 } from "~/types/api";
 import { queryKeys } from "./keys";
 
@@ -127,6 +128,36 @@ export function useDeleteComment(articleId: Id) {
       }));
       void queryClient.invalidateQueries({ queryKey: queryKeys.articles, exact: true });
       void queryClient.invalidateQueries({ queryKey: queryKeys.users });
+    },
+  });
+}
+
+/** Like, dislike, or clear (null) the viewer's vote on the article. */
+export function useArticleVote(articleId: Id) {
+  const { queryClient, patchArticle } = useCache();
+  return useMutation({
+    mutationFn: (value: VoteValue | null) =>
+      value ? api.setArticleVote(articleId, value) : api.clearArticleVote(articleId),
+    onSuccess: (votes) => {
+      patchArticle(articleId, (article) => ({ ...article, votes }));
+      // Vote counts on the home and profile cards.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.articles, exact: true });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.users });
+    },
+  });
+}
+
+/** Like, dislike, or clear (null) the viewer's vote on a comment of the article. */
+export function useCommentVote(articleId: Id) {
+  const { patchArticle } = useCache();
+  return useMutation({
+    mutationFn: ({ commentId, value }: { commentId: Id; value: VoteValue | null }) =>
+      value ? api.setCommentVote(commentId, value) : api.clearCommentVote(commentId),
+    onSuccess: (votes, { commentId }) => {
+      patchArticle(articleId, (article) => ({
+        ...article,
+        comments: article.comments.map((c) => (c.id === commentId ? { ...c, votes } : c)),
+      }));
     },
   });
 }

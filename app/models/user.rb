@@ -11,6 +11,8 @@ class User < ApplicationRecord
   has_many :annotations, dependent: :destroy
   has_many :improvements, dependent: :destroy
   has_many :comments, dependent: :destroy
+  has_many :article_votes, dependent: :delete_all
+  has_many :comment_votes, dependent: :delete_all
 
   normalizes :username, with: ->(name) { name.strip }
   normalizes :expertise, with: ->(text) { text.strip.presence }

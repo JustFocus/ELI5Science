@@ -196,7 +196,9 @@ Phase 4 - Production deploy with Kamal
 Phase 5 - New features
 ----------------------
 
-Out of scope until Phase 4 is live. Bring feature ideas once the foundation is in place. Phase 2 tests and the API contract are designed to make that cheap.
+Phase 4 is live, so features land one PR at a time, each with its API contract (`docs/api.md`), request, Vitest and e2e tests.
+
+*   **Likes and dislikes** on articles and comments (done). A breakdown, not a single score, so low-quality content is visible. Next step it enables: hiding or sorting by votes to filter garbage.
 
 Subagent strategy
 -----------------

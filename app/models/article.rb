@@ -1,4 +1,6 @@
 class Article < ApplicationRecord
+  include Votable
+
   TITLE_MAX = 200
   BODY_MAX = 50_000
   IMAGE_LINK_MAX = 2048

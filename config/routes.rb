@@ -15,12 +15,17 @@ Rails.application.routes.draw do
       resources :articles, only: %i[ index show create destroy ] do
         resources :annotations, only: :create
         resources :comments, only: :create
+        put "vote", to: "article_votes#update"
+        delete "vote", to: "article_votes#destroy"
       end
       resources :annotations, only: :destroy do
         resources :improvements, only: :create
       end
       resources :improvements, only: :destroy
-      resources :comments, only: :destroy
+      resources :comments, only: :destroy do
+        put "vote", to: "comment_votes#update"
+        delete "vote", to: "comment_votes#destroy"
+      end
       # Unknown /api/v1 paths get the JSON error shape, not the HTML 404 page.
       match "*unmatched", to: "base#route_not_found", via: :all
     end

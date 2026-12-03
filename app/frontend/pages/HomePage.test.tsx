@@ -46,6 +46,22 @@ describe("HomePage", () => {
     expect(fetchMock.mock.lastCall?.[0]).toBe("/api/v1/articles");
   });
 
+  it("shows each card's like/dislike breakdown, read-only", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        articles: [anArticleSummary({ title: "Rocket Engines", votes: { likes: 7, dislikes: 1, mine: "like" } })],
+      }),
+    );
+
+    renderWithProviders(<HomePage />);
+
+    const card = within(await screen.findByRole("article", { name: "Rocket Engines" }));
+    const votes = card.getByRole("group", { name: "Votes on this article" });
+    expect(votes).toHaveTextContent("7 likes");
+    expect(votes).toHaveTextContent("1 dislike");
+    expect(within(votes).queryAllByRole("button")).toHaveLength(0);
+  });
+
   it("shows an empty state when there are no articles", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ articles: [] }));
 

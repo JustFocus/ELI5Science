@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
-import type { Article, ArticleSummary, User } from "~/types/api";
+import type { Article, ArticleSummary, User, Votes } from "~/types/api";
 
 /** Render with a fresh QueryClient (no retries) and a MemoryRouter at `route`. */
 export function renderWithProviders(ui: ReactElement, { route = "/" }: { route?: string } = {}) {
@@ -26,6 +26,8 @@ export function jsonResponse(body: unknown, status = 200): Response {
 
 export const aUser: User = { id: 7, username: "carl_s", expertise: "Astrophysicist" };
 
+export const noVotes: Votes = { likes: 0, dislikes: 0, mine: null };
+
 export function anArticleSummary(overrides: Partial<ArticleSummary> = {}): ArticleSummary {
   return {
     id: 3,
@@ -35,6 +37,7 @@ export function anArticleSummary(overrides: Partial<ArticleSummary> = {}): Artic
     comments_count: 2,
     user: aUser,
     created_at: "2026-03-02T18:47:44.123Z",
+    votes: noVotes,
     ...overrides,
   };
 }
@@ -47,6 +50,7 @@ export function anArticle(overrides: Partial<Article> = {}): Article {
     image_link: null,
     user: aUser,
     created_at: "2026-03-02T18:47:44.123Z",
+    votes: noVotes,
     annotations: [],
     comments: [],
     ...overrides,

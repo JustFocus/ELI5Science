@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatTimestamp } from "~/lib/formatDate";
 import type { User } from "~/types/api";
@@ -24,10 +25,12 @@ interface AuthoredItemProps {
   confirmMessage: string;
   onDelete: () => void;
   deleting?: boolean;
+  /** Shown beside the date, e.g. the comment's votes. */
+  footer?: ReactNode;
 }
 
 /** One comment or improvement: author, expertise, owner-only Delete, text and date. */
-export function AuthoredItem({ user, body, createdAt, canDelete, confirmMessage, onDelete, deleting }: AuthoredItemProps) {
+export function AuthoredItem({ user, body, createdAt, canDelete, confirmMessage, onDelete, deleting, footer }: AuthoredItemProps) {
   return (
     <li className="authored-item">
       <div className="authored-item-head">
@@ -48,9 +51,12 @@ export function AuthoredItem({ user, body, createdAt, canDelete, confirmMessage,
         )}
       </div>
       <p className="authored-item-body">{body}</p>
-      <time className="authored-item-date" dateTime={createdAt}>
-        {formatTimestamp(createdAt)}
-      </time>
+      <div className="authored-item-foot">
+        <time className="authored-item-date" dateTime={createdAt}>
+          {formatTimestamp(createdAt)}
+        </time>
+        {footer}
+      </div>
     </li>
   );
 }

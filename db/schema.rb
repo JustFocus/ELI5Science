@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_06_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_155209) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,6 +28,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_180000) do
     t.check_constraint "selection_start >= 0", name: "annotations_selection_start_nonnegative"
   end
 
+  create_table "article_votes", force: :cascade do |t|
+    t.bigint "article_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "choice", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["article_id", "user_id"], name: "index_article_votes_on_article_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_article_votes_on_user_id"
+    t.check_constraint "choice = ANY (ARRAY['-1'::integer, 1])", name: "article_votes_choice_like_or_dislike"
+  end
+
   create_table "articles", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "title", null: false
@@ -37,6 +48,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_180000) do
     t.datetime "updated_at", null: false
     t.integer "comments_count", default: 0, null: false
     t.index ["user_id"], name: "index_articles_on_user_id"
+  end
+
+  create_table "comment_votes", force: :cascade do |t|
+    t.bigint "comment_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "choice", limit: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["comment_id", "user_id"], name: "index_comment_votes_on_comment_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_comment_votes_on_user_id"
+    t.check_constraint "choice = ANY (ARRAY['-1'::integer, 1])", name: "comment_votes_choice_like_or_dislike"
   end
 
   create_table "comments", force: :cascade do |t|
@@ -79,7 +101,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_06_180000) do
 
   add_foreign_key "annotations", "articles", on_delete: :cascade
   add_foreign_key "annotations", "users", on_delete: :cascade
+  add_foreign_key "article_votes", "articles", on_delete: :cascade
+  add_foreign_key "article_votes", "users", on_delete: :cascade
   add_foreign_key "articles", "users", on_delete: :cascade
+  add_foreign_key "comment_votes", "comments", on_delete: :cascade
+  add_foreign_key "comment_votes", "users", on_delete: :cascade
   add_foreign_key "comments", "articles", on_delete: :cascade
   add_foreign_key "comments", "users", on_delete: :cascade
   add_foreign_key "improvements", "annotations", on_delete: :cascade

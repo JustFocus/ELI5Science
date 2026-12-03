@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import type { Annotation, Article, Comment, Improvement, User } from "~/types/api";
-import { aUser, anArticle, jsonResponse, renderWithProviders } from "~/test/render";
+import { aUser, anArticle, jsonResponse, noVotes, renderWithProviders } from "~/test/render";
 import { ArticleShowPage } from "./ArticleShowPage";
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -51,6 +51,7 @@ function comment(overrides: Partial<Comment> = {}): Comment {
     body: "Great explanation!",
     user: guest,
     created_at: "2026-03-02T19:10:00.000Z",
+    votes: noVotes,
     ...overrides,
   };
 }
@@ -510,5 +511,115 @@ describe("comments", () => {
     renderPage();
     await userEvent.click(await screen.findByRole("button", { name: "Delete" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Not found");
+  });
+});
+
+describe("votes", () => {
+  const votes = { likes: 4, dislikes: 1, mine: null };
+
+  function votesGroup(noun: "article" | "comment", index = 0) {
+    const group = screen.getAllByRole("group", { name: `Votes on this ${noun}` })[index];
+    if (!group) throw new Error(`no votes group ${index} for ${noun}`);
+    return group;
+  }
+
+  function requestOf(method: string, path: string) {
+    return fetchMock.mock.calls.find(([input, init]) => urlOf(input) === path && init?.method === method);
+  }
+
+  it("shows a read-only breakdown with a login hint when logged out", async () => {
+    serve(article({ votes, comments: [comment({ votes: { likes: 1, dislikes: 0, mine: null } })] }), null);
+    renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    const group = votesGroup("article");
+    expect(group).toHaveTextContent("4 likes");
+    expect(group).toHaveTextContent("1 dislike");
+    expect(group).toHaveAttribute("title", "Log in to vote");
+    expect(within(group).queryAllByRole("button")).toHaveLength(0);
+    expect(votesGroup("comment")).toHaveTextContent("1 like");
+    expect(within(votesGroup("comment")).queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("likes the article with PUT and shows the server's counts", async () => {
+    serve(article({ votes }), guest, {
+      "PUT /api/v1/articles/3/vote": () => jsonResponse({ likes: 5, dislikes: 1, mine: "like" }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    // Buttons appear once /me says who is viewing.
+    const like = await within(votesGroup("article")).findByRole("button", { name: "Like 4" });
+    expect(like).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(like);
+
+    const pressed = await within(votesGroup("article")).findByRole("button", { name: "Like 5" });
+    expect(pressed).toHaveAttribute("aria-pressed", "true");
+    expect(within(votesGroup("article")).getByRole("button", { name: "Dislike 1" })).toHaveAttribute("aria-pressed", "false");
+    expect(JSON.parse(requestOf("PUT", "/api/v1/articles/3/vote")?.[1]?.body as string)).toEqual({ value: "like" });
+  });
+
+  it("clicking your current vote clears it with DELETE, and the other side switches it", async () => {
+    serve(article({ votes: { likes: 5, dislikes: 1, mine: "like" } }), guest, {
+      "DELETE /api/v1/articles/3/vote": () => jsonResponse({ likes: 4, dislikes: 1, mine: null }),
+      "PUT /api/v1/articles/3/vote": () => jsonResponse({ likes: 4, dislikes: 2, mine: "dislike" }),
+    });
+    renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    await userEvent.click(await within(votesGroup("article")).findByRole("button", { name: "Like 5" }));
+    expect(await within(votesGroup("article")).findByRole("button", { name: "Like 4" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(requestOf("DELETE", "/api/v1/articles/3/vote")).toBeDefined();
+
+    await userEvent.click(within(votesGroup("article")).getByRole("button", { name: "Dislike 1" }));
+    expect(await within(votesGroup("article")).findByRole("button", { name: "Dislike 2" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(JSON.parse(requestOf("PUT", "/api/v1/articles/3/vote")?.[1]?.body as string)).toEqual({ value: "dislike" });
+  });
+
+  it("does not offer voting on the viewer's own article or comment", async () => {
+    serve(article({ votes, comments: [comment({ user: aUser })] }), aUser);
+    renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    // Wait for /me so ownership is known.
+    await within(screen.getByTestId("comments")).findByRole("button", { name: "Delete" });
+    expect(within(votesGroup("article")).queryAllByRole("button")).toHaveLength(0);
+    expect(votesGroup("article")).toHaveAttribute("title", "You can't vote on your own article");
+    expect(within(votesGroup("comment")).queryAllByRole("button")).toHaveLength(0);
+    expect(votesGroup("comment")).toHaveAttribute("title", "You can't vote on your own comment");
+  });
+
+  it("votes on other users' comments only", async () => {
+    serve(article({ comments: [comment(), comment({ id: 10, body: "Other", user: ada })] }), guest, {
+      "PUT /api/v1/comments/10/vote": () => jsonResponse({ likes: 0, dislikes: 1, mine: "dislike" }),
+    });
+    renderPage();
+    await screen.findByText("Other");
+    await waitFor(() => { expect(within(votesGroup("comment", 1)).getAllByRole("button")).toHaveLength(2); });
+    expect(within(votesGroup("comment", 0)).queryAllByRole("button")).toHaveLength(0);
+
+    await userEvent.click(within(votesGroup("comment", 1)).getByRole("button", { name: "Dislike 0" }));
+    expect(await within(votesGroup("comment", 1)).findByRole("button", { name: "Dislike 1" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(JSON.parse(requestOf("PUT", "/api/v1/comments/10/vote")?.[1]?.body as string)).toEqual({ value: "dislike" });
+  });
+
+  it("shows the server's message when a vote fails", async () => {
+    serve(article(), guest, {
+      "PUT /api/v1/articles/3/vote": () =>
+        jsonResponse(
+          { error: { code: "validation_failed", message: "Value is not included in the list", details: {} } },
+          422,
+        ),
+    });
+    renderPage();
+    await screen.findByRole("heading", { level: 1 });
+    await userEvent.click(await within(votesGroup("article")).findByRole("button", { name: "Like 0" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Value is not included in the list");
+    expect(within(votesGroup("article")).getByRole("button", { name: "Like 0" })).toHaveAttribute("aria-pressed", "false");
   });
 });
