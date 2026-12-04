@@ -60,7 +60,7 @@ articles = [
   {
     title: "Specific Impulse",
     user: "guest_user",
-    image_link: "/seed-images/specific-impulse.png",
+    image_link: "/seed-images/specific-impulse.jpg",
     body: "Specific impulse (usually abbreviated Isp) is a measure of the efficiency of rocket and jet engines. By definition, it is the total impulse (or change in momentum) delivered per unit of propellant consumed, and is dimensionally equivalent to the thrust generated divided by the propellant flow rate. If mass (kilogram or slug) is used as the unit of propellant, then specific impulse has units of velocity. If weight (newton or pound) is used instead, then specific impulse has units of time (seconds). Multiplying by the gravitational constant (g0) converts it from the weight basis to the mass basis. A propulsion method and system with a higher specific impulse uses the mass or weight of the propellant more efficiently in creating forward thrust, and in the case of a rocket, the less propellant needed for a given delta-v, per the Tsiolkovsky rocket equation. In rockets, this does necessarily mean the engine is more efficient at gaining altitude, distance, or velocity. This is because if an engine burns the propellant faster, the rocket has less weight for a longer period of time, which makes better use of the total force times time that was acquired from the propellant. This is much less of a consideration in jet engines that employ wings and outside air for combustion to carry payloads that are much heavier than the propellant. Specific impulse includes the contribution to impulse provided by external air that has been used for combustion and is exhausted with the spent propellant. Jet engines using outside air therefore have a much higher specific impulse than rocket engines. The specific impulse in terms of propellant mass spent (multiplying the weight-based Isp in seconds by g0) is in units of distance per time which is an artificial velocity called the 'effective exhaust velocity'. This is higher than the actual exhaust velocity because the mass of the combustion air is not being accounted for. Actual and effective exhaust velocity are the same in rocket engines not utilizing air. Specific impulse is inversely proportional to specific fuel consumption by the relationship Isp=1/(go*SFC) for SFC in kg/N-s and Isp = 3600/SFC for SFC in lb/lbf-hr."
   },
   {
@@ -72,7 +72,7 @@ articles = [
   {
     title: "Electromagnetism",
     user: "EngineerGuy",
-    image_link: "/seed-images/electromagnetism.png",
+    image_link: "/seed-images/electromagnetism.jpg",
     body: "Electromagnetism is a branch of physics which involves the study of the electromagnetic force, a type of physical interaction that occurs between electrically charged particles. The electromagnetic force usually shows electromagnetic fields, such as electric fields, magnetic fields, and light. The electromagnetic force is one of the four fundamental interactions in nature. The other three fundamental interactions are the strong interaction, the weak interaction, and gravitation. The word electromagnetism is a compound form of two Greek terms, ἤλεκτρον, ēlektron, 'amber', and μαγνῆτις λίθος magnētis lithos, which means 'magnesian stone', a type of iron ore. The science of electromagnetic phenomena is defined in terms of the electromagnetic force, sometimes called the Lorentz force, which includes both electricity and magnetism as elements of one phenomenon. The electromagnetic force plays a major role in determining the internal properties of most objects encountered in daily life. Ordinary matter takes its form as a result of intermolecular forces between individual molecules in matter. Electrons are bound by electromagnetic wave mechanics into orbitals around atomic nuclei to form atoms, which are the building blocks of molecules. This governs the processes involved in chemistry, which arise from interactions between the electrons of neighboring atoms, which are in turn determined by the interaction between electromagnetic force and the momentum of the electrons. There are numerous mathematical descriptions of the electromagnetic field. In classical electrodynamics, electric fields are described as electric potential and electric current. In Faraday's law, magnetic fields are associated with electromagnetic induction and magnetism, and Maxwell's equations describe how electric and magnetic fields are generated and altered by each other and by charges and currents. The theoretical implications of electromagnetism, in particular the establishment of the speed of light based on properties of the 'medium' of propagation (permeability and permittivity), led to the development of special relativity by Albert Einstein in 1905. Although electromagnetism is considered one of the four fundamental forces, at high energy the weak force and electromagnetism are unified. In the history of the universe, during the quark epoch, the electroweak force split into the electromagnetic and weak forces."
   },
   {
@@ -84,6 +84,7 @@ articles = [
   {
     title: "Just-in-time compilation",
     user: "CSPro",
+    image_link: "/seed-images/just-in-time-compilation.jpg",
     body: "In computing, just-in-time (JIT) compilation, also known as dynamic translation, is compilation done during execution of a program – at run time – rather than prior to execution. Most often this consists of translation to machine code, which is then executed directly, but can also refer to translation to another format. JIT compilation is a combination of the two traditional approaches to translation to machine code – ahead-of-time compilation (AOT), and interpretation – and combines some advantages and drawbacks of both. Roughly, JIT compilation combines the speed of compiled code with the flexibility of interpretation, with the overhead of an interpreter and the additional overhead of compiling (not just interpreting). JIT compilation is a form of dynamic compilation, and allows adaptive optimization such as dynamic recompilation – thus in theory JIT compilation can yield faster execution than static compilation. Interpretation and JIT compilation are particularly suited for dynamic programming languages, as the runtime system can handle late-bound data types and enforce security guarantees."
   },
   # Added in 2026 so the demo looks lived-in: original explainers, posted
@@ -92,6 +93,7 @@ articles = [
     title: "Black Holes",
     user: "AstroAmara",
     days_ago: 2,
+    image_link: "/seed-images/black-holes.jpg",
     body: <<~TEXT.chomp
       A black hole is a region of space where gravity is so strong that nothing, not even light, can escape once it gets too close. The boundary of that region is called the event horizon. It is not a solid surface but a point of no return: anything that crosses it, whether a gas cloud, a star or a ray of light, can only move further in.
 
@@ -121,6 +123,7 @@ articles = [
     title: "Quantum Entanglement",
     user: "QuarkQuinn",
     days_ago: 5,
+    image_link: "/seed-images/quantum-entanglement.jpg",
     body: <<~TEXT.chomp
       Entanglement is a link between particles in which their properties can only be described together, not one at a time. When two particles are entangled, measuring one immediately tells you what a matching measurement of the other will show, no matter how far apart they are.
 
@@ -135,6 +138,7 @@ articles = [
     title: "The Higgs Boson",
     user: "QuarkQuinn",
     days_ago: 26,
+    image_link: "/seed-images/higgs-boson.jpg",
     body: <<~TEXT.chomp
       The Higgs boson is an elementary particle discovered in 2012 at CERN's Large Hadron Collider. It was the last missing piece of the Standard Model, the theory that describes all known elementary particles and three of the four fundamental forces.
 
@@ -149,6 +153,7 @@ articles = [
     title: "Neuroplasticity",
     user: "NeuroNadia",
     days_ago: 8,
+    image_link: "/seed-images/neuroplasticity.jpg",
     body: <<~TEXT.chomp
       Neuroplasticity is the brain's ability to change its structure and function in response to experience. For much of the twentieth century, scientists believed the adult brain was mostly fixed. We now know it keeps rewiring itself throughout life.
 
@@ -193,6 +198,7 @@ articles = [
     title: "Ocean Acidification",
     user: "MarineMaya",
     days_ago: 15,
+    image_link: "/seed-images/ocean-acidification.jpg",
     body: <<~TEXT.chomp
       The ocean absorbs roughly a quarter of the carbon dioxide that people release into the air each year. That slows climate change, but it comes at a cost: when carbon dioxide dissolves in seawater, it forms carbonic acid, and the water becomes more acidic.
 
@@ -207,6 +213,7 @@ articles = [
     title: "CRISPR Gene Editing",
     user: "BioChemBea",
     days_ago: 6,
+    image_link: "/seed-images/crispr.jpg",
     body: <<~TEXT.chomp
       CRISPR is a tool that lets scientists edit DNA at precise locations, much like the find-and-replace feature in a word processor. It has transformed biology since it was adapted for gene editing in 2012, and Jennifer Doudna and Emmanuelle Charpentier received the 2020 Nobel Prize in Chemistry for developing it.
 
@@ -236,6 +243,7 @@ articles = [
     title: "Public-Key Cryptography",
     user: "CSPro",
     days_ago: 10,
+    image_link: "/seed-images/public-key-cryptography.jpg",
     body: <<~TEXT.chomp
       Public-key cryptography lets two people communicate securely without ever having met to agree on a secret password. It protects almost everything you do online, from the padlock in your browser's address bar to messaging apps and software updates.
 
@@ -252,6 +260,7 @@ articles = [
     title: "Lithium-Ion Batteries",
     user: "EngineerGuy",
     days_ago: 17,
+    image_link: "/seed-images/lithium-ion-batteries.jpg",
     body: <<~TEXT.chomp
       Lithium-ion batteries power phones, laptops and electric cars. They store a lot of energy for their weight, can be recharged hundreds or thousands of times, and lose only a little charge when sitting unused.
 

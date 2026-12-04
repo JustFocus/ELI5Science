@@ -9,7 +9,7 @@ Domain
 Authoritative schema: `db/schema.rb`.
 
 *   **User** - username, expertise (free-text credential like "Astrophysicist"), bcrypt password. Owns everything below.
-*   **Article** - title, plain-text body (stored with `\n` line endings), optional image link (http(s) URL, or a site path like the seed covers in `public/seed-images/`). Immutable once posted (no edit endpoint).
+*   **Article** - title, plain-text body (stored with `\n` line endings), optional image link (http(s) URL, or a site path like the seed covers in `public/seed-images/`). Shipped images must be public domain or CC0, credited in `docs/image-credits.md`. Immutable once posted (no edit endpoint).
 *   **Annotation** - belongs to an article; anchors to the body by `selection_start` + `selection_length` in UTF-16 code units. Must be in bounds and must not overlap other annotations (touching is allowed). Create via `Annotation.create_serialized!`, which locks the article row.
 *   **Improvement** - short suggestion attached to an annotation.
 *   **Comment** - attached to an article.

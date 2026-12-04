@@ -64,12 +64,18 @@ class SeedsTest < ActiveSupport::TestCase
     User.destroy_all
     seed
 
-    links = Article.where.not(image_link: nil).pluck(:image_link)
-    assert_not_empty links
+    assert_empty Article.where(image_link: nil).pluck(:title), "every seed article has a cover"
+    links = Article.pluck(:image_link)
     links.each do |link|
       assert_match %r{\A/seed-images/[a-z0-9-]+\.(jpg|png)\z}, link
       assert Rails.public_path.join(link.delete_prefix("/")).file?, "#{link} is missing from public/"
     end
+
+    # Every shipped cover is used and has a license entry (public domain or CC0 only).
+    files = Rails.public_path.join("seed-images").children.map { |path| "/seed-images/#{path.basename}" }
+    assert_equal links.sort, files.sort
+    credits = Rails.root.join("docs/image-credits.md").read
+    files.each { |file| assert_includes credits, "`#{File.basename(file)}`", "#{file} is not credited" }
 
     rocket = Article.find_by!(title: "Rocket Engines")
     rocket.update!(image_link: "https://res.cloudinary.com/eli5ience/image/upload/old.jpg")
