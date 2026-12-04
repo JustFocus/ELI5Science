@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { ArticleContributors } from "~/components/article/ArticleContributors";
 import { ArticleVotes } from "~/components/article/ArticleVotes";
 import { RelativeTime } from "~/components/RelativeTime";
-import { countLabel } from "~/lib/countLabel";
+import { readingTimeLabel } from "~/lib/readingTime";
 import type { Article } from "~/types/api";
 
 /**
  * Cover: the image as a banner behind the title when there is one (a link that
  * fails to load falls back to the plain header), the author's expertise, title,
- * byline and votes.
+ * byline with reading time, votes, and who has explained passages so far.
  */
 export function ArticleHeader({ article }: { article: Article }) {
   const [imageFailed, setImageFailed] = useState(false);
@@ -34,10 +35,11 @@ export function ArticleHeader({ article }: { article: Article }) {
             {" · "}
             <RelativeTime iso={article.created_at} />
             {" · "}
-            {countLabel(article.annotations.length, "annotation")}
+            {readingTimeLabel(article.word_count)}
           </p>
           <ArticleVotes article={article} />
         </div>
+        <ArticleContributors annotations={article.annotations} />
       </div>
     </header>
   );

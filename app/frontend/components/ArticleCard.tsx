@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { VoteButtons } from "~/components/votes/VoteButtons";
 import planet from "~/images/planet-saturn.png";
 import { countLabel } from "~/lib/countLabel";
+import { readingTimeLabel } from "~/lib/readingTime";
 import type { ArticleSummary } from "~/types/api";
 
 interface ArticleCardProps {
@@ -30,6 +31,8 @@ export function ArticleCard({ article, variant = "compact", actions }: ArticleCa
           {article.user.expertise && <span className="article-card-expertise">{article.user.expertise}</span>}
           {article.user.expertise && " · "}
           {article.user.username}
+          {" · "}
+          {readingTimeLabel(article.word_count)}
         </p>
         <h3 id={titleId} className="article-card-title">
           <Link className="article-card-link" to={`/articles/${article.id}`}>
@@ -38,6 +41,7 @@ export function ArticleCard({ article, variant = "compact", actions }: ArticleCa
         </h3>
         <p className="article-card-excerpt">{article.excerpt}</p>
         <div className="article-card-stats">
+          <span>{countLabel(article.annotations_count, "annotation")}</span>
           <span>{countLabel(article.comments_count, "comment")}</span>
           <VoteButtons votes={article.votes} noun="article" />
         </div>

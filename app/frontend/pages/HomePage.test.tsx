@@ -27,12 +27,13 @@ describe("HomePage", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading articles...");
   });
 
-  it("features the newest article and renders a card per article with author, excerpt, comments and a link", async () => {
+  it("features the newest article and renders a card per article with author, reading time, excerpt, counts and a link", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse({
         articles: [
-          anArticleSummary({ id: 3, title: "Rocket Engines", excerpt: "A rocket engine...", comments_count: 3 }),
-          anArticleSummary({ id: 4, title: "JavaScript", excerpt: "A language.", comments_count: 1 }),
+          anArticleSummary({ id: 3, title: "Rocket Engines", excerpt: "A rocket engine...", comments_count: 3,
+            annotations_count: 4, word_count: 950 }),
+          anArticleSummary({ id: 4, title: "JavaScript", excerpt: "A language.", comments_count: 1, annotations_count: 0 }),
         ],
       }),
     );
@@ -44,12 +45,14 @@ describe("HomePage", () => {
     const card = within(featured);
     expect(card.getByText("A rocket engine...")).toBeInTheDocument();
     expect(card.getByText("3 comments")).toBeInTheDocument();
-    expect(featured).toHaveTextContent("Astrophysicist · carl_s");
+    expect(card.getByText("4 annotations")).toBeInTheDocument();
+    expect(featured).toHaveTextContent("Astrophysicist · carl_s · 4 min read");
     expect(card.getByRole("link")).toHaveAttribute("href", "/articles/3");
     expect(card.getByRole("link")).toHaveAccessibleName("Rocket Engines");
 
     expect(screen.getByRole("article", { name: "JavaScript" })).toHaveClass("article-card-compact");
     expect(screen.getByText("1 comment")).toBeInTheDocument();
+    expect(screen.getByText("0 annotations")).toBeInTheDocument();
     expect(fetchMock.mock.lastCall?.[0]).toBe("/api/v1/articles");
   });
 

@@ -9,9 +9,9 @@ class ApiAnnotationsTest < ActionDispatch::IntegrationTest
     "/api/v1/articles/#{article.id}/annotations"
   end
 
-  test "create returns 201 with the annotation shape and takes the user from the session" do
+  test "create returns 201 with the annotation shape, takes the user from the session and bumps annotations_count" do
     log_in_as users(:ada)
-    assert_difference "Annotation.count", 1 do
+    assert_difference [ "Annotation.count", -> { rockets.reload.annotations_count } ], 1 do
       api_post create_path, { selection_start: 0, selection_length: 2, body: " A rocket. ", user_id: users(:guest).id,
                               article_id: articles(:plain).id, id: 999_999, user: { id: users(:guest).id } }
     end
@@ -118,10 +118,10 @@ class ApiAnnotationsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "destroy removes the annotation and its improvements" do
+  test "destroy removes the annotation and its improvements and decrements annotations_count" do
     log_in_as users(:ada)
     annotation = annotations(:engine)
-    assert_difference "Annotation.count", -1 do
+    assert_difference [ "Annotation.count", -> { rockets.reload.annotations_count } ], -1 do
       delete "/api/v1/annotations/#{annotation.id}"
     end
     assert_response :no_content

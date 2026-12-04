@@ -53,7 +53,6 @@ Roadmap
 -------
 
 *   Likes and dislikes are done. Next: hide or sort by votes to filter low-quality content.
-*   Restyle follow-ups that need API changes: annotation counts on home and profile cards (add `annotations_count` to `ArticleSummary`), reading time, and a contributor list (who explained what) in the article header.
 *   Mobile annotation flow: text selection is read on `mouseup`, so touch selection is unreliable, and the new-annotation form renders below the whole article. Needs `selectionchange` handling plus a bottom sheet for the panel on small screens.
 *   Skeleton loaders in place of the "Loading..." status on the home, article and profile pages.
 

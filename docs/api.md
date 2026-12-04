@@ -55,7 +55,9 @@ Order of checks: CSRF (403), authentication (401), existence and ownership (404)
   "title": "Why is the sky blue?",
   "excerpt": "Sunlight looks white, but it is really a mix of all colors. When it hits the air, the short blue waves bounce around much more than the long red ones, so blue light ends up com...",
   "image_link": "https://example.com/sky.jpg",
+  "word_count": 412,
   "comments_count": 2,
+  "annotations_count": 3,
   "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
   "created_at": "2026-03-02T18:47:44.123Z",
   "votes": { "likes": 4, "dislikes": 1, "mine": null }
@@ -63,6 +65,8 @@ Order of checks: CSRF (403), authentication (401), existence and ownership (404)
 ```
 
 `excerpt`: the first 200 characters of `body` (Unicode codepoints, never splitting a surrogate pair), with trailing whitespace stripped and `...` appended only if the body was longer than 200. Newlines are collapsed to single spaces. `image_link` is `null` when absent.
+
+`word_count`: the number of runs of non-whitespace characters in `body` (computed by the database, so it always matches the stored body). The client turns it into a reading time. `comments_count` and `annotations_count` count the article's comments and annotations; both are counter caches kept current on create and delete.
 
 **Annotation:**
 
@@ -118,7 +122,9 @@ Auth: none. 200, or 404 `not_found`. Profile plus that user's article summaries 
       "title": "Why is the sky blue?",
       "excerpt": "Sunlight looks white...",
       "image_link": null,
+      "word_count": 412,
       "comments_count": 2,
+      "annotations_count": 0,
       "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
       "created_at": "2026-03-02T18:47:44.123Z",
       "votes": { "likes": 4, "dislikes": 1, "mine": null }
@@ -147,6 +153,7 @@ Auth: none. 200, or 404.
   "title": "Why is the sky blue?",
   "body": "Sunlight looks white, but it is really a mix of all colors...",
   "image_link": "https://example.com/sky.jpg",
+  "word_count": 412,
   "user": { "id": 7, "username": "carl_s", "expertise": "Astrophysicist" },
   "created_at": "2026-03-02T18:47:44.123Z",
   "votes": { "likes": 4, "dislikes": 1, "mine": "like" },
@@ -331,7 +338,7 @@ Nothing else is routed under `/api/v1` (no index/show/update for annotations, im
 Frontend client notes
 ---------------------
 
-*   TanStack Query keys: `["me"]`, `["articles"]`, `["articles", id]`, `["users", id]`. After a mutation, update or invalidate `["articles", id]` (and `["articles"]` for article create/delete, `comments_count` and article votes, `["users", id]` for article create/delete and article votes). Vote responses carry the new votes object, so the article or comment is patched in place. No refetch-everything.
+*   TanStack Query keys: `["me"]`, `["articles"]`, `["articles", id]`, `["users", id]`. After a mutation, update or invalidate `["articles", id]` (and, because cards show them, `["articles"]` plus the profile keys for article create/delete, article votes, and anything that changes `comments_count` or `annotations_count`). Vote responses carry the new votes object, so the article or comment is patched in place. No refetch-everything.
 *   The fetch wrapper sends `credentials: "same-origin"`, `Accept: application/json`, and on non-GET `X-CSRF-Token`. It throws a typed `ApiError` carrying `status`, `code`, `message`, `details` parsed from the error shape; 204 resolves to `undefined`.
 *   On 401 the UI sends the user to the server-rendered login page.
 
