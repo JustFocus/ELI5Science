@@ -96,6 +96,34 @@
   }
 }
 
+// "4 annotations by ada, carl_s and guest_user", led by overlapping avatars.
+.art-contributors {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 0.875rem;
+  color: #c9cdd6;
+
+  a {
+    font-weight: 500;
+    color: $text-strong;
+  }
+}
+
+.art-contributors-avatars {
+  display: inline-flex;
+  flex: none;
+
+  .avatar {
+    background-color: $space-black;
+
+    & + .avatar {
+      margin-left: -0.5rem;
+    }
+  }
+}
+
 // Body left, panel right. Stacked on small screens.
 .art-columns {
   display: grid;

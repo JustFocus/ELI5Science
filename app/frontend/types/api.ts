@@ -34,7 +34,10 @@ export interface ArticleSummary {
   /** First 200 characters of the body, newlines collapsed, "..." if truncated. */
   excerpt: string;
   image_link: string | null;
+  /** Runs of non-whitespace in the body; see lib/readingTime. */
+  word_count: number;
   comments_count: number;
+  annotations_count: number;
   user: User;
   created_at: Timestamp;
   votes: Votes;
@@ -80,6 +83,7 @@ export interface Article {
   title: string;
   body: string;
   image_link: string | null;
+  word_count: number;
   user: User;
   created_at: Timestamp;
   votes: Votes;

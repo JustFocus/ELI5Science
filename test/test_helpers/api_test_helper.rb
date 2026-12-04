@@ -7,7 +7,7 @@ module ApiTestHelper
   VOTES_SHAPE = { "likes" => :integer, "dislikes" => :integer, "mine" => :vote_or_null }.freeze
   ARTICLE_SUMMARY_SHAPE = {
     "id" => :integer, "title" => :string, "excerpt" => :string, "image_link" => :string_or_null,
-    "comments_count" => :integer, "user" => USER_SHAPE, "created_at" => :timestamp, "votes" => VOTES_SHAPE
+    "word_count" => :integer, "comments_count" => :integer, "annotations_count" => :integer, "user" => USER_SHAPE, "created_at" => :timestamp, "votes" => VOTES_SHAPE
   }.freeze
   IMPROVEMENT_SHAPE = {
     "id" => :integer, "annotation_id" => :integer, "body" => :string, "user" => USER_SHAPE, "created_at" => :timestamp
@@ -21,8 +21,8 @@ module ApiTestHelper
     "votes" => VOTES_SHAPE
   }.freeze
   ARTICLE_SHAPE = {
-    "id" => :integer, "title" => :string, "body" => :string, "image_link" => :string_or_null, "user" => USER_SHAPE,
-    "created_at" => :timestamp, "votes" => VOTES_SHAPE, "annotations" => [ ANNOTATION_SHAPE ], "comments" => [ COMMENT_SHAPE ]
+    "id" => :integer, "title" => :string, "body" => :string, "image_link" => :string_or_null,
+    "word_count" => :integer, "user" => USER_SHAPE, "created_at" => :timestamp, "votes" => VOTES_SHAPE, "annotations" => [ ANNOTATION_SHAPE ], "comments" => [ COMMENT_SHAPE ]
   }.freeze
   USER_PROFILE_SHAPE = USER_SHAPE.merge("created_at" => :timestamp, "articles" => [ ARTICLE_SUMMARY_SHAPE ]).freeze
 

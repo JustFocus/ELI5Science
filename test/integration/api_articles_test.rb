@@ -15,6 +15,9 @@ class ApiArticlesTest < ActionDispatch::IntegrationTest
     assert_equal "A rocket engine uses stored propellant. It works in a vacuum.", summary["excerpt"]
     assert_equal "https://example.com/rocket.jpg", summary["image_link"]
     assert_equal 2, summary["comments_count"]
+    assert_equal 2, summary["annotations_count"]
+    assert_equal 11, summary["word_count"]
+    assert_equal [ 0, 5 ], list.first.values_at("annotations_count", "word_count")
     assert_equal user_json(users(:guest)), summary["user"]
     assert_nil list.first["image_link"]
   end
@@ -60,6 +63,7 @@ class ApiArticlesTest < ActionDispatch::IntegrationTest
     assert_equal baseline, count_queries { get "/api/v1/articles" }
     assert_equal show_baseline, count_queries { get "/api/v1/articles/#{rockets.id}" }
     assert_equal 7, rockets.reload.comments_count
+    assert_equal 7, rockets.annotations_count
   end
 
   test "show returns the full article with ordered nested data" do
@@ -70,6 +74,7 @@ class ApiArticlesTest < ActionDispatch::IntegrationTest
     body = response.parsed_body
     assert_shape ApiTestHelper::ARTICLE_SHAPE, body
     assert_equal rockets.body, body["body"]
+    assert_equal 11, body["word_count"]
     assert_equal user_json(users(:guest)), body["user"]
     assert_equal [ 2, 20 ], body["annotations"].map { |a| a["selection_start"] }
     assert_equal [ annotations(:engine).id, annotations(:vacuum).id ], body["annotations"].map { |a| a["id"] }
@@ -91,12 +96,13 @@ class ApiArticlesTest < ActionDispatch::IntegrationTest
   test "create returns 201 with the full shape and ignores ownership fields" do
     log_in_as users(:ada)
     api_post "/api/v1/articles", { title: "  New one ", body: "Line one\r\nLine two", image_link: "https://example.com/x.png",
-                                   user_id: users(:guest).id, id: 999_999, comments_count: 50, user: { id: users(:guest).id }, article: { title: "wrapped" } }
+                                   user_id: users(:guest).id, id: 999_999, comments_count: 50, annotations_count: 50, word_count: 50, user: { id: users(:guest).id }, article: { title: "wrapped" } }
     assert_response :created
     body = response.parsed_body
     assert_shape ApiTestHelper::ARTICLE_SHAPE, body
     assert_equal "New one", body["title"]
     assert_equal "Line one\nLine two", body["body"]
+    assert_equal 4, body["word_count"]
     assert_equal "https://example.com/x.png", body["image_link"]
     assert_equal user_json(users(:ada)), body["user"]
     assert_equal [], body["annotations"]
@@ -105,6 +111,7 @@ class ApiArticlesTest < ActionDispatch::IntegrationTest
     article = Article.find(body["id"])
     assert_equal users(:ada), article.user
     assert_equal 0, article.comments_count
+    assert_equal 0, article.annotations_count
   end
 
   test "create with only title and body leaves image_link null and treats empty string as null" do

@@ -2,7 +2,7 @@
 class Annotation < ApplicationRecord
   BODY_MAX = 2000
 
-  belongs_to :article
+  belongs_to :article, counter_cache: true
   belongs_to :user
   has_many :improvements, -> { order(:created_at, :id) }, dependent: :destroy
 

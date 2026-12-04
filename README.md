@@ -12,6 +12,7 @@ ELI5Science makes hard science articles understandable, in the style of RapGeniu
   ![Creating an annotation](./docs/screenshots/new-annotation.png)
 - **Annotated passages are highlighted links.** Opening one shows its explanation, its author's expertise and the suggested improvements, each with its own URL (`/articles/:id/annotations/:annotation_id`).
   ![An open annotation](./docs/screenshots/annotation.png)
+- **At a glance:** cards show each article's reading time and its annotation and comment counts; the article header credits everyone who has explained a passage.
 - **Comments** on articles and **improvements** on annotations. Only the author can delete their own content, checked server-side.
 - **Accounts:** sign up with a username and a free-text expertise ("Astrophysicist"); profile pages list a user's articles; owners create and delete articles.
 

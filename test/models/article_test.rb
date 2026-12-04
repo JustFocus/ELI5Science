@@ -119,6 +119,36 @@ class ArticleTest < ActiveSupport::TestCase
     assert_equal "word...", build(body: "word#{" " * 196}zzzz").excerpt
   end
 
+  test "word_count is the number of whitespace-separated runs in body" do
+    {
+      "A body" => 2,
+      "one" => 1,
+      "one\n\ntwo\tthree  four" => 4,
+      "E = mc² - it's \"simple\" (really)." => 7,
+      "émigré naïve 😀 🚀x" => 4
+    }.each do |body, words|
+      assert_equal words, build(body: body).tap(&:save!).word_count, body.inspect
+    end
+  end
+
+  test "word_count is computed by the database for every write path" do
+    time = Time.current
+    id = Article.insert!({ user_id: users(:ada).id, title: "raw", body: "  three raw words\n", created_at: time, updated_at: time },
+                         returning: :id).first["id"]
+    assert_equal 3, Article.find(id).word_count
+  end
+
+  test "counter cache tracks annotations" do
+    article = build(body: "Alpha beta gamma").tap(&:save!)
+    assert_difference -> { article.reload.annotations_count }, 2 do
+      Annotation.create_serialized!(article: article, user: users(:ada), selection_start: 0, selection_length: 5, body: "a")
+      Annotation.create_serialized!(article: article, user: users(:ada), selection_start: 6, selection_length: 4, body: "b")
+    end
+    assert_difference -> { article.reload.annotations_count }, -1 do
+      article.annotations.first.destroy!
+    end
+  end
+
   test "counter cache tracks comments" do
     article = build.tap(&:save!)
     assert_difference -> { article.reload.comments_count }, 2 do

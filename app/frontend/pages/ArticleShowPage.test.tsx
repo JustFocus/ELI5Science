@@ -60,6 +60,11 @@ function article(overrides: Partial<Article> = {}): Article {
   return anArticle({ body: BODY, annotations: [annotation()], comments: [comment()], ...overrides });
 }
 
+/** The text of the header's "N annotations by ..." line (without the decorative avatars). */
+function contributorsLine(header: HTMLElement): HTMLElement {
+  return within(header).getByText(/annotations? by/);
+}
+
 /** Route fetches by method and path. `me` is the logged-in user or null. */
 function serve(data: Article, me: User | null, handlers: Record<string, () => Response> = {}) {
   fetchMock.mockImplementation((input, init) => {
@@ -129,7 +134,7 @@ afterEach(() => {
 });
 
 describe("ArticleShowPage header and body", () => {
-  it("shows the title, author, expertise, annotation count and image, and highlights as links", async () => {
+  it("shows the title, author, expertise, reading time, contributors and image, and highlights as links", async () => {
     serve(article({ image_link: "https://example.com/sky.jpg" }), null);
     const { container } = renderPage();
 
@@ -138,8 +143,11 @@ describe("ArticleShowPage header and body", () => {
     if (!header) throw new Error("title is not inside the article header");
     const byline = within(header).getByText(/^By/);
     expect(within(byline).getByRole("link", { name: "carl_s" })).toHaveAttribute("href", `/users/${aUser.id}`);
-    expect(byline).toHaveTextContent("1 annotation");
+    expect(byline).toHaveTextContent("1 min read");
     expect(within(byline).getByText((_, el) => el?.tagName === "TIME")).toHaveAttribute("datetime");
+    const contributors = contributorsLine(header);
+    expect(contributors).toHaveTextContent(/^1 annotation by ada$/);
+    expect(within(contributors).getByRole("link", { name: "ada" })).toHaveAttribute("href", `/users/${ada.id}`);
     expect(within(header).getByText("Astrophysicist")).toBeInTheDocument();
     expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/sky.jpg");
 
@@ -147,6 +155,38 @@ describe("ArticleShowPage header and body", () => {
     expect(body).toHaveTextContent(BODY);
     expect(body.textContent).toBe(BODY);
     expect(within(body).getByRole("link", { name: "Sunlight" })).toHaveAttribute("href", "/articles/3/annotations/11");
+  });
+
+  it("says when nothing has been explained yet", async () => {
+    serve(article({ annotations: [] }), null);
+    renderPage();
+    const title = await screen.findByRole("heading", { level: 1 });
+    const header = title.closest("header");
+    if (!header) throw new Error("title is not inside the article header");
+    expect(within(header).getByText("No annotations yet")).toBeInTheDocument();
+  });
+
+  it("names up to four contributors, most annotations first, and sums up the rest", async () => {
+    const people = ["dana", "eve", "fay", "gus", "hal"].map((username, i) => ({ id: 20 + i, username, expertise: null }));
+    const annotate = (authors: User[]) =>
+      authors.map((user, i) => annotation({ id: 100 + i, selection_start: i * 2, selection_length: 1, user, improvements: [] }));
+
+    serve(article({ annotations: annotate([ada, ...people.slice(0, 3), ada]) }), null);
+    const { unmount } = renderPage();
+    let title = await screen.findByRole("heading", { level: 1 });
+    let header = title.closest("header");
+    if (!header) throw new Error("title is not inside the article header");
+    expect(contributorsLine(header)).toHaveTextContent(/^5 annotations by ada, dana, eve and fay$/);
+    unmount();
+
+    serve(article({ annotations: annotate([...people, ada, ada]) }), null);
+    renderPage();
+    title = await screen.findByRole("heading", { level: 1 });
+    header = title.closest("header");
+    if (!header) throw new Error("title is not inside the article header");
+    const line = contributorsLine(header);
+    expect(line).toHaveTextContent(/^7 annotations by ada, dana, eve and 3 others$/);
+    expect(within(line).getAllByRole("link").map((link) => link.textContent)).toEqual(["ada", "dana", "eve"]);
   });
 
   it("omits the image and expertise when absent", async () => {

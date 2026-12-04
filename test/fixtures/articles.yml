@@ -4,6 +4,7 @@ rockets:
   body: "A rocket engine uses stored propellant.\nIt works in a vacuum."
   image_link: https://example.com/rocket.jpg
   comments_count: 2
+  annotations_count: 2
 
 plain:
   user: ada

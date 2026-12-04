@@ -139,6 +139,34 @@ test.describe('seed annotations (read only)', () => {
 });
 
 test.describe('creating and deleting annotations', () => {
+  test('the article header and the profile card count annotations and credit their authors', async ({ page }) => {
+    const username = uniqueName('ann');
+    await createOwnArticle(page, username, 'Ornithologist');
+    const header = page.locator('header').filter({ has: page.getByRole('heading', { level: 1 }) });
+    await expect(header).toContainText('1 min read');
+    await expect(header.getByText('No annotations yet')).toBeVisible();
+
+    await annotate(page, 'Alpha beta', 'First two letters.');
+    await expect(page.getByRole('link', { name: 'Alpha beta', exact: true })).toBeVisible();
+    await expect(header.getByText('1 annotation by')).toHaveText(`1 annotation by ${username}`);
+
+    // In-app navigation to the author's profile: the card shows the new count.
+    await header.getByText(/^By /).getByRole('link', { name: username, exact: true }).click();
+    const card = page.getByRole('article');
+    await expect(card).toHaveCount(1);
+    await expect(card).toContainText('1 annotation');
+    await expect(card).toContainText(`Ornithologist · ${username} · 1 min read`);
+
+    await card.getByRole('link').click();
+    await openAnnotation(page, 'Alpha beta', 'First two letters.');
+    page.once('dialog', (dialog) => void dialog.accept());
+    await annotationPanel(page).getByRole('button', { name: 'Delete' }).click();
+    await expect(header.getByText('No annotations yet')).toBeVisible();
+
+    await header.getByText(/^By /).getByRole('link', { name: username, exact: true }).click();
+    await expect(page.getByRole('article')).toContainText('0 annotations');
+  });
+
   test('select a phrase, create an annotation, see it highlighted and persisted', async ({ page }) => {
     const username = uniqueName('ann');
     await createOwnArticle(page, username, 'Ornithologist');

@@ -33,9 +33,12 @@ test.describe('articles', () => {
 
     const title = page.getByRole('heading', { name: SEED_ARTICLE_TITLE, level: 1 });
     await expect(title).toBeVisible();
-    // The author also appears on comments, so scope to the article header.
+    // The author also appears on comments and among annotators, so scope to the byline.
     await expect(
-      title.locator('xpath=ancestor::header').getByRole('link', { name: SEED_AUTHOR, exact: true }),
+      title
+        .locator('xpath=ancestor::header')
+        .getByText(/^By /)
+        .getByRole('link', { name: SEED_AUTHOR, exact: true }),
     ).toBeVisible();
     await expect(page.getByText(SEED_BODY_PHRASE)).toBeVisible();
   });
