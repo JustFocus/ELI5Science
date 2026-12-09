@@ -27,7 +27,7 @@ export function AnnotationForm({ articleId, selection, onCreated, onCancel }: An
         key={`${selection.start}:${selection.length}`}
         placeholder="Explain it like I'm five..."
         submitLabel="Create annotation"
-        loginPrompt="Log in to explain this passage"
+        loginPrompt="Log in to annotate this passage"
         multiline
         onSubmit={async (body) => {
           const annotation = await create.mutateAsync({

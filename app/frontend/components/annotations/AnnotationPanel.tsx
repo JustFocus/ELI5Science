@@ -61,9 +61,9 @@ export function AnnotationPanel({
                 That annotation no longer exists. <Link to={`/articles/${article.id}`}>Back to the article</Link>
               </p>
             )}
-            <p className="panel-eyebrow">Explain a passage</p>
+            <p className="panel-eyebrow">Annotate a passage</p>
             <p className="panel-hint">
-              Select any passage to explain it in plain words, or open a highlighted one to read its explanation.
+              Select any passage to annotate it in plain words, or open a highlighted one to read its annotation.
             </p>
           </>
         )}

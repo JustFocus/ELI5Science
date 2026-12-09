@@ -219,7 +219,7 @@ describe("ArticleShowPage header and body", () => {
     serve(article(), null);
     renderPage();
     const panel = await screen.findByTestId("annotation-panel");
-    expect(panel).toHaveTextContent(/select any passage to explain it/i);
+    expect(panel).toHaveTextContent(/select any passage to annotate it/i);
   });
 });
 
@@ -351,7 +351,7 @@ describe("selecting text", () => {
     await screen.findByRole("link", { name: "Log in to comment" });
     selectInBody("Since they");
     expect(await screen.findByText("New annotation")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Log in to explain this passage" })).toHaveAttribute("href", "/session/new");
+    expect(screen.getByRole("link", { name: "Log in to annotate this passage" })).toHaveAttribute("href", "/session/new");
     expect(screen.queryByRole("button", { name: "Create annotation" })).toBeNull();
     expect(screen.queryByRole("textbox", { name: "Explain it like I'm five..." })).toBeNull();
   });

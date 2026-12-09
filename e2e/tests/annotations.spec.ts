@@ -117,7 +117,7 @@ test.describe('seed annotations (read only)', () => {
     await expect(page.getByRole('link', { name: 'Oberth effect', exact: true })).toBeVisible();
     // Starts in plain text and ends inside the "Oberth effect" highlight.
     await selectText(articleBody(page), 'efficiency and Oberth');
-    await expect(page.getByText('Select any passage to explain it')).toBeVisible();
+    await expect(page.getByText('Select any passage to annotate it')).toBeVisible();
     await expect(page.getByText('New annotation')).toHaveCount(0);
   });
 
@@ -127,7 +127,7 @@ test.describe('seed annotations (read only)', () => {
     await selectText(articleBody(page), 'hydrogen, the lightest');
     await expect(page.getByText('New annotation')).toBeVisible();
     await expect(page.getByText('\u201chydrogen, the lightest\u201d')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Log in to explain this passage' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Log in to annotate this passage' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Create annotation' })).toHaveCount(0);
   });
 

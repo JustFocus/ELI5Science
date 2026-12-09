@@ -16,7 +16,7 @@ export function HomePage() {
           Hard science, <span className="hero-title-line">explained <em>like you&apos;re five.</em></span>
         </h1>
         <p className="hero-lede">
-          Experts post the article. Anyone can highlight a passage and explain it in plain words.
+          Post articles, or select the dense parts of any article and annotate them in plain words so we can all learn together.
         </p>
         <div className="hero-actions">
           <Link className="btn btn-primary btn-lg" to="/articles/new">
