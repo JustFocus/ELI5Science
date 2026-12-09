@@ -35,7 +35,7 @@ export function ArticleFormPage() {
           Write an article
         </h1>
         <p className="form-panel-lede">
-          Once it&apos;s posted, anyone can highlight a passage and explain it in plain words.
+          Once it&apos;s posted, anyone can select a passage and annotate it in plain words.
         </p>
 
         {me.isPending && <LoadingState label="Checking your login..." />}

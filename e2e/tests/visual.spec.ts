@@ -104,7 +104,7 @@ test('article page with default tooltip', async ({ page }) => {
   await page.goto(routes.article(1));
   await expect(page.getByRole('heading', { level: 1, name: SEED_ARTICLE_TITLES[0], exact: true })).toBeVisible();
   await expect(page.locator('a.ann-link')).toHaveCount(4);
-  await expect(page.getByText('Select any passage to explain it')).toBeVisible();
+  await expect(page.getByText('Select any passage to annotate it')).toBeVisible();
   await freezeAndSettle(page);
   await expect(page).toHaveScreenshot('article-default-tooltip.png', {
     fullPage: true,
@@ -131,7 +131,7 @@ test('annotation form after selecting text, logged in', async ({ page }) => {
   await loginAsGuest(page);
   await page.goto(routes.article(1));
   await expect(page.getByRole('heading', { level: 1, name: SEED_ARTICLE_TITLES[0], exact: true })).toBeVisible();
-  await expect(page.getByText('Select any passage to explain it')).toBeVisible();
+  await expect(page.getByText('Select any passage to annotate it')).toBeVisible();
   // Plain text between the first and second seed annotations, so the
   // selection does not overlap an existing annotation.
   await dragSelectPhrase(page, 'Vehicles propelled by rocket engines');
