@@ -415,7 +415,7 @@ describe("improvements", () => {
     const panel = await screen.findByTestId("annotation-panel");
     const item = within(await within(panel).findByRole("listitem"));
     await userEvent.click(await item.findByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(screen.getByText("0 suggested improvements")).toBeInTheDocument());
+    expect(await screen.findByText("0 suggested improvements")).toBeInTheDocument();
   });
 
   it("shows an error when posting fails", async () => {
@@ -555,7 +555,7 @@ describe("comments", () => {
     const button = await within(section).findByRole("button", { name: "Delete" });
     await userEvent.click(button);
     expect(confirmSpy).toHaveBeenCalledWith("Are you sure you want to delete your comment?");
-    await waitFor(() => expect(screen.getByText("1 comment")).toBeInTheDocument());
+    expect(await screen.findByText("1 comment")).toBeInTheDocument();
     expect(screen.queryByText("Great explanation!")).toBeNull();
   });
 
