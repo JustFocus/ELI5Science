@@ -159,7 +159,7 @@ describe("UserProfilePage", () => {
       renderProfile();
       await userEvent.click(await deleteButtonFor("Why is the sky blue?"));
 
-      await waitFor(() => expect(screen.queryByRole("link", { name: "Why is the sky blue?" })).not.toBeInTheDocument());
+      await waitFor(() => { expect(screen.queryByRole("link", { name: "Why is the sky blue?" })).not.toBeInTheDocument(); });
       expect(screen.getByRole("link", { name: "Electromagnetism" })).toBeInTheDocument();
       expect(screen.getAllByRole("button", { name: /^Delete/ })).toHaveLength(1);
       expect(requestKeys().filter((key) => key === "DELETE /api/v1/articles/3")).toHaveLength(1);
