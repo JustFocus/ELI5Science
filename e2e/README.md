@@ -9,7 +9,7 @@ The suite does not start the app. Start it with `docker compose up`, then reset 
 
 ```sh
 docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e \
-  mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test
+  mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test
 ```
 
 Running on the host works for the functional specs (`npm install`, then `npx playwright test --project=chromium --no-deps`), but host font rendering fails the visual specs.
