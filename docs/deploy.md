@@ -68,7 +68,7 @@ The whole Playwright suite runs against production when the database is a fresh 
 ```sh
 date -u +%FT%TZ   # note the start time
 docker run --rm --network host --ipc host -v "$PWD:/e2e" -w /e2e \
-  -e BASE_URL=https://eli5science.app mcr.microsoft.com/playwright:v1.65.0-noble npx playwright test
+  -e BASE_URL=https://eli5science.app mcr.microsoft.com/playwright:v1.66.1-noble npx playwright test
 ```
 
 The functional specs create users, articles and comments on the live site. Delete them right after the run, in the web container, with the start time:
